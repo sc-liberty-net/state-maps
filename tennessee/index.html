@@ -18,22 +18,6 @@
   --font-ui:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --font-display:"Instrument Serif",Georgia,"Times New Roman",serif;
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --sea:#0d0f11; --land:#191c20; --ink:#ebe8e2; --ink-2:#b4afa7; --ink-3:#8d877e;
-  --rule:#2e3238; --hair:#3a3f46; --panel:#1d2024; --panel-2:#24282d;
-  --accent:#9cc4ec; --on-accent:#0d1520; --focus:#f2a54a; --sel:#cfe3f7;
-  --county-line:#7d786f; --halo:#191c20; --fill-op:.5; --cty-fill:#20242a;
-  --c0:#4f86c6;--c1:#cf7442;--c2:#5aa35a;--c3:#b56aa9;--c4:#c9a73a;--c5:#3fa39b;--c6:#a07e60;--c7:#7c7fd6;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -6px rgba(0,0,0,.6);
-  color-scheme:dark;}}
-:root[data-theme="dark"]{
-  --sea:#0d0f11; --land:#191c20; --ink:#ebe8e2; --ink-2:#b4afa7; --ink-3:#8d877e;
-  --rule:#2e3238; --hair:#3a3f46; --panel:#1d2024; --panel-2:#24282d;
-  --accent:#9cc4ec; --on-accent:#0d1520; --focus:#f2a54a; --sel:#cfe3f7;
-  --county-line:#7d786f; --halo:#191c20; --fill-op:.5; --cty-fill:#20242a;
-  --c0:#4f86c6;--c1:#cf7442;--c2:#5aa35a;--c3:#b56aa9;--c4:#c9a73a;--c5:#3fa39b;--c6:#a07e60;--c7:#7c7fd6;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -6px rgba(0,0,0,.6);
-  color-scheme:dark;}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}
 body{background:var(--sea);color:var(--ink);-webkit-font-smoothing:antialiased;
@@ -184,8 +168,6 @@ body.sheet #tools{right:352px}   /* a tall inspector reaches the bottom: the too
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 :root{--sea:#e8eae4;--land:#ffffff;--ink:#161616;--ink-2:#45463f;--ink-3:#5e5f57;--rule:#c6c9c0;--hair:#b4b9ae;--panel:#ffffff;--panel-2:#eef1e9;--accent:#1d5fa6;--on-accent:#ffffff;--focus:#c2361f;--sel:#c2361f;--county-line:#3a3a36;--halo:#ffffff;--fill-op:.72;--cty-fill:#f5f7f1;--shadow:0 1px 0 rgba(0,0,0,.05);--c0:#a8cbe8;--c1:#bcdba8;--c2:#e6c79e;--c3:#d3bde3;--c4:#f2b8ad;--c5:#dcdb96;--c6:#a3d6c9;--c7:#d6d0c4;--font-ui:"Archivo",system-ui,sans-serif;--font-display:"Archivo",system-ui,sans-serif;--lbl:11.5;--lbl-n:13;--halo-w:3;--halo-n:3.5}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sea:#0e1113;--land:#181c1f;--ink:#e9ebe6;--ink-2:#b7bab2;--ink-3:#9b9e96;--rule:#3a3f42;--hair:#3b4246;--panel:#181c1f;--panel-2:#22272a;--accent:#7fb3e6;--on-accent:#0b1520;--focus:#ff7a5c;--sel:#ff8a6c;--county-line:#a9aca4;--halo:#181c1f;--fill-op:.55;--cty-fill:#1d2225;--shadow:0 1px 0 rgba(0,0,0,.4);--c0:#3f77ad;--c1:#5b8f4a;--c2:#a4804f;--c3:#8a6aa6;--c4:#b5685c;--c5:#8f8d45;--c6:#3f9483;--c7:#7f786b}}
-:root[data-theme="dark"]{--sea:#0e1113;--land:#181c1f;--ink:#e9ebe6;--ink-2:#b7bab2;--ink-3:#9b9e96;--rule:#3a3f42;--hair:#3b4246;--panel:#181c1f;--panel-2:#22272a;--accent:#7fb3e6;--on-accent:#0b1520;--focus:#ff7a5c;--sel:#ff8a6c;--county-line:#a9aca4;--halo:#181c1f;--fill-op:.55;--cty-fill:#1d2225;--shadow:0 1px 0 rgba(0,0,0,.4);--c0:#3f77ad;--c1:#5b8f4a;--c2:#a4804f;--c3:#8a6aa6;--c4:#b5685c;--c5:#8f8d45;--c6:#3f9483;--c7:#7f786b}
 
 body{background-image:linear-gradient(color-mix(in srgb,var(--rule) 45%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--rule) 45%,transparent) 1px,transparent 1px);
   background-size:64px 64px;background-position:-1px -1px}
@@ -205,17 +187,13 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rule) 45%,transpar
 .lbl.n{letter-spacing:.02em}
 .outline{stroke-width:1.8}
 @media (max-width:760px){.brand{margin:0;border-bottom:0}.brand h1{font-size:22px}.lyr{border-color:var(--ink)}}:root{--sea:#dfe5e7;--accent:#b85c1c;--sel:#b85c1c;--focus:#1d5fa6;--on-accent:#ffffff;--c0:#c3d2b5;--c1:#b7c7d6;--c2:#e3c2a4;--c3:#cfc6dc;--c4:#d6d8a8;--c5:#a9c7b6;--c6:#e9c3c8;--c7:#d5d0c6;--font-display:"Bitter",Georgia,serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sea:#121718;--land:#1a1e1c;--ink:#ecebe6;--ink-2:#bdbcb4;--ink-3:#a3a29a;--rule:#3a3f3c;--hair:#3b423f;--panel:#1a1e1c;--panel-2:#242a27;--on-accent:#1a1e1c;--focus:#ffd27a;--county-line:#a8aaa2;--halo:#1a1e1c;--fill-op:.6;--cty-fill:#1f2421;--shadow:0 1px 0 rgba(0,0,0,.4);--accent:#f0a868;--sel:#f0a868;--c0:#9dbd88;--c1:#8eb0cf;--c2:#d4a77f;--c3:#b3a5d4;--c4:#c3c47a;--c5:#7fb89c;--c6:#d49ca6;--c7:#b7b0a2}}
-:root[data-theme="dark"]{--sea:#121718;--land:#1a1e1c;--ink:#ecebe6;--ink-2:#bdbcb4;--ink-3:#a3a29a;--rule:#3a3f3c;--hair:#3b423f;--panel:#1a1e1c;--panel-2:#242a27;--on-accent:#1a1e1c;--focus:#ffd27a;--county-line:#a8aaa2;--halo:#1a1e1c;--fill-op:.6;--cty-fill:#1f2421;--shadow:0 1px 0 rgba(0,0,0,.4);--accent:#f0a868;--sel:#f0a868;--c0:#9dbd88;--c1:#8eb0cf;--c2:#d4a77f;--c3:#b3a5d4;--c4:#c3c47a;--c5:#7fb89c;--c6:#d49ca6;--c7:#b7b0a2}
 
 body{background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 520%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23d3dbdf%22 d=%22M0,520 L0,170 L20,157 L40,145 L60,137 L80,131 L100,129 L120,130 L140,131 L160,133 L180,133 L200,132 L220,130 L240,127 L260,124 L280,123 L300,124 L320,129 L340,135 L360,144 L380,152 L400,159 L420,164 L440,165 L460,163 L480,159 L500,153 L520,147 L540,143 L560,141 L580,142 L600,145 L620,149 L640,153 L660,156 L680,157 L700,157 L720,155 L740,153 L760,153 L780,155 L800,160 L820,169 L840,180 L860,192 L880,204 L900,215 L920,222 L940,226 L960,227 L980,226 L1000,223 L1020,220 L1040,218 L1060,218 L1080,219 L1100,220 L1120,221 L1140,220 L1160,216 L1180,209 L1200,200 L1220,189 L1240,178 L1260,168 L1280,161 L1300,158 L1320,158 L1340,161 L1360,165 L1380,169 L1400,172 L1420,172 L1440,171 L1460,167 L1480,163 L1500,159 L1520,157 L1540,157 L1560,158 L1580,161 L1600,165 L1600,520 Z%22/%3E%3Cpath fill=%22%23c6d0d5%22 d=%22M0,520 L0,201 L20,203 L40,207 L60,212 L80,216 L100,219 L120,221 L140,222 L160,223 L180,224 L200,228 L220,233 L240,241 L260,251 L280,262 L300,272 L320,280 L340,285 L360,286 L380,285 L400,282 L420,278 L440,274 L460,272 L480,272 L500,273 L520,275 L540,278 L560,280 L580,280 L600,279 L620,275 L640,271 L660,267 L680,265 L700,264 L720,267 L740,272 L760,279 L780,286 L800,293 L820,297 L840,299 L860,298 L880,294 L900,289 L920,283 L940,278 L960,274 L980,272 L1000,271 L1020,269 L1040,267 L1060,263 L1080,257 L1100,248 L1120,238 L1140,228 L1160,218 L1180,210 L1200,206 L1220,204 L1240,206 L1260,210 L1280,215 L1300,219 L1320,223 L1340,224 L1360,225 L1380,224 L1400,223 L1420,224 L1440,226 L1460,230 L1480,236 L1500,243 L1520,249 L1540,254 L1560,256 L1580,255 L1600,252 L1600,520 Z%22/%3E%3Cpath fill=%22%23b7c3c9%22 d=%22M0,520 L0,340 L20,343 L40,345 L60,345 L80,347 L100,348 L120,352 L140,357 L160,364 L180,372 L200,380 L220,386 L240,390 L260,391 L280,390 L300,385 L320,380 L340,374 L360,369 L380,365 L400,362 L420,361 L440,360 L460,359 L480,357 L500,353 L520,348 L540,341 L560,335 L580,329 L600,325 L620,324 L640,325 L660,328 L680,332 L700,337 L720,341 L740,342 L760,342 L780,340 L800,336 L820,332 L840,328 L860,325 L880,323 L900,323 L920,324 L940,325 L960,324 L980,322 L1000,318 L1020,312 L1040,306 L1060,300 L1080,295 L1100,292 L1120,293 L1140,296 L1160,301 L1180,308 L1200,315 L1220,321 L1240,326 L1260,329 L1280,332 L1300,333 L1320,336 L1340,339 L1360,344 L1380,350 L1400,357 L1420,364 L1440,371 L1460,375 L1480,376 L1500,375 L1520,371 L1540,366 L1560,361 L1580,356 L1600,354 L1600,520 Z%22/%3E%3Cpath fill=%22%23a8b6bd%22 d=%22M0,520 L0,438 L20,437 L40,438 L60,441 L80,445 L100,449 L120,452 L140,455 L160,455 L180,452 L200,448 L220,442 L240,436 L260,429 L280,424 L300,420 L320,417 L340,416 L360,414 L380,412 L400,409 L420,406 L440,401 L460,395 L480,391 L500,387 L520,386 L540,387 L560,390 L580,395 L600,400 L620,406 L640,410 L660,413 L680,414 L700,414 L720,413 L740,413 L760,412 L780,413 L800,416 L820,419 L840,422 L860,424 L880,426 L900,425 L920,423 L940,420 L960,417 L980,413 L1000,411 L1020,411 L1040,414 L1060,418 L1080,423 L1100,429 L1120,435 L1140,439 L1160,442 L1180,444 L1200,445 L1220,445 L1240,447 L1260,449 L1280,452 L1300,456 L1320,460 L1340,464 L1360,466 L1380,467 L1400,464 L1420,460 L1440,454 L1460,447 L1480,441 L1500,435 L1520,431 L1540,428 L1560,427 L1580,427 L1600,426 L1600,520 Z%22/%3E%3C/svg%3E") bottom/100% 46% no-repeat}
 .brand h1{text-transform:none;letter-spacing:-.005em;font-weight:800;font-stretch:normal;font-size:34px}
 #pname{text-transform:none;letter-spacing:0;font-weight:800;font-stretch:normal;font-size:27px}
 #sources h2{text-transform:none;letter-spacing:0;font-stretch:normal;font-weight:800;font-size:22px}
 .brand{border-bottom:3px solid var(--accent)}
-.card{border-color:#2f3a35}:root[data-theme="dark"] body{background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 520%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23161c1c%22 d=%22M0,520 L0,170 L20,157 L40,145 L60,137 L80,131 L100,129 L120,130 L140,131 L160,133 L180,133 L200,132 L220,130 L240,127 L260,124 L280,123 L300,124 L320,129 L340,135 L360,144 L380,152 L400,159 L420,164 L440,165 L460,163 L480,159 L500,153 L520,147 L540,143 L560,141 L580,142 L600,145 L620,149 L640,153 L660,156 L680,157 L700,157 L720,155 L740,153 L760,153 L780,155 L800,160 L820,169 L840,180 L860,192 L880,204 L900,215 L920,222 L940,226 L960,227 L980,226 L1000,223 L1020,220 L1040,218 L1060,218 L1080,219 L1100,220 L1120,221 L1140,220 L1160,216 L1180,209 L1200,200 L1220,189 L1240,178 L1260,168 L1280,161 L1300,158 L1320,158 L1340,161 L1360,165 L1380,169 L1400,172 L1420,172 L1440,171 L1460,167 L1480,163 L1500,159 L1520,157 L1540,157 L1560,158 L1580,161 L1600,165 L1600,520 Z%22/%3E%3Cpath fill=%22%231a2121%22 d=%22M0,520 L0,201 L20,203 L40,207 L60,212 L80,216 L100,219 L120,221 L140,222 L160,223 L180,224 L200,228 L220,233 L240,241 L260,251 L280,262 L300,272 L320,280 L340,285 L360,286 L380,285 L400,282 L420,278 L440,274 L460,272 L480,272 L500,273 L520,275 L540,278 L560,280 L580,280 L600,279 L620,275 L640,271 L660,267 L680,265 L700,264 L720,267 L740,272 L760,279 L780,286 L800,293 L820,297 L840,299 L860,298 L880,294 L900,289 L920,283 L940,278 L960,274 L980,272 L1000,271 L1020,269 L1040,267 L1060,263 L1080,257 L1100,248 L1120,238 L1140,228 L1160,218 L1180,210 L1200,206 L1220,204 L1240,206 L1260,210 L1280,215 L1300,219 L1320,223 L1340,224 L1360,225 L1380,224 L1400,223 L1420,224 L1440,226 L1460,230 L1480,236 L1500,243 L1520,249 L1540,254 L1560,256 L1580,255 L1600,252 L1600,520 Z%22/%3E%3Cpath fill=%22%231e2626%22 d=%22M0,520 L0,340 L20,343 L40,345 L60,345 L80,347 L100,348 L120,352 L140,357 L160,364 L180,372 L200,380 L220,386 L240,390 L260,391 L280,390 L300,385 L320,380 L340,374 L360,369 L380,365 L400,362 L420,361 L440,360 L460,359 L480,357 L500,353 L520,348 L540,341 L560,335 L580,329 L600,325 L620,324 L640,325 L660,328 L680,332 L700,337 L720,341 L740,342 L760,342 L780,340 L800,336 L820,332 L840,328 L860,325 L880,323 L900,323 L920,324 L940,325 L960,324 L980,322 L1000,318 L1020,312 L1040,306 L1060,300 L1080,295 L1100,292 L1120,293 L1140,296 L1160,301 L1180,308 L1200,315 L1220,321 L1240,326 L1260,329 L1280,332 L1300,333 L1320,336 L1340,339 L1360,344 L1380,350 L1400,357 L1420,364 L1440,371 L1460,375 L1480,376 L1500,375 L1520,371 L1540,366 L1560,361 L1580,356 L1600,354 L1600,520 Z%22/%3E%3Cpath fill=%22%23222b2b%22 d=%22M0,520 L0,438 L20,437 L40,438 L60,441 L80,445 L100,449 L120,452 L140,455 L160,455 L180,452 L200,448 L220,442 L240,436 L260,429 L280,424 L300,420 L320,417 L340,416 L360,414 L380,412 L400,409 L420,406 L440,401 L460,395 L480,391 L500,387 L520,386 L540,387 L560,390 L580,395 L600,400 L620,406 L640,410 L660,413 L680,414 L700,414 L720,413 L740,413 L760,412 L780,413 L800,416 L820,419 L840,422 L860,424 L880,426 L900,425 L920,423 L940,420 L960,417 L980,413 L1000,411 L1020,411 L1040,414 L1060,418 L1080,423 L1100,429 L1120,435 L1140,439 L1160,442 L1180,444 L1200,445 L1220,445 L1240,447 L1260,449 L1280,452 L1300,456 L1320,460 L1340,464 L1360,466 L1380,467 L1400,464 L1420,460 L1440,454 L1460,447 L1480,441 L1500,435 L1520,431 L1540,428 L1560,427 L1580,427 L1600,426 L1600,520 Z%22/%3E%3C/svg%3E") bottom/100% 46% no-repeat}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 520%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23161c1c%22 d=%22M0,520 L0,170 L20,157 L40,145 L60,137 L80,131 L100,129 L120,130 L140,131 L160,133 L180,133 L200,132 L220,130 L240,127 L260,124 L280,123 L300,124 L320,129 L340,135 L360,144 L380,152 L400,159 L420,164 L440,165 L460,163 L480,159 L500,153 L520,147 L540,143 L560,141 L580,142 L600,145 L620,149 L640,153 L660,156 L680,157 L700,157 L720,155 L740,153 L760,153 L780,155 L800,160 L820,169 L840,180 L860,192 L880,204 L900,215 L920,222 L940,226 L960,227 L980,226 L1000,223 L1020,220 L1040,218 L1060,218 L1080,219 L1100,220 L1120,221 L1140,220 L1160,216 L1180,209 L1200,200 L1220,189 L1240,178 L1260,168 L1280,161 L1300,158 L1320,158 L1340,161 L1360,165 L1380,169 L1400,172 L1420,172 L1440,171 L1460,167 L1480,163 L1500,159 L1520,157 L1540,157 L1560,158 L1580,161 L1600,165 L1600,520 Z%22/%3E%3Cpath fill=%22%231a2121%22 d=%22M0,520 L0,201 L20,203 L40,207 L60,212 L80,216 L100,219 L120,221 L140,222 L160,223 L180,224 L200,228 L220,233 L240,241 L260,251 L280,262 L300,272 L320,280 L340,285 L360,286 L380,285 L400,282 L420,278 L440,274 L460,272 L480,272 L500,273 L520,275 L540,278 L560,280 L580,280 L600,279 L620,275 L640,271 L660,267 L680,265 L700,264 L720,267 L740,272 L760,279 L780,286 L800,293 L820,297 L840,299 L860,298 L880,294 L900,289 L920,283 L940,278 L960,274 L980,272 L1000,271 L1020,269 L1040,267 L1060,263 L1080,257 L1100,248 L1120,238 L1140,228 L1160,218 L1180,210 L1200,206 L1220,204 L1240,206 L1260,210 L1280,215 L1300,219 L1320,223 L1340,224 L1360,225 L1380,224 L1400,223 L1420,224 L1440,226 L1460,230 L1480,236 L1500,243 L1520,249 L1540,254 L1560,256 L1580,255 L1600,252 L1600,520 Z%22/%3E%3Cpath fill=%22%231e2626%22 d=%22M0,520 L0,340 L20,343 L40,345 L60,345 L80,347 L100,348 L120,352 L140,357 L160,364 L180,372 L200,380 L220,386 L240,390 L260,391 L280,390 L300,385 L320,380 L340,374 L360,369 L380,365 L400,362 L420,361 L440,360 L460,359 L480,357 L500,353 L520,348 L540,341 L560,335 L580,329 L600,325 L620,324 L640,325 L660,328 L680,332 L700,337 L720,341 L740,342 L760,342 L780,340 L800,336 L820,332 L840,328 L860,325 L880,323 L900,323 L920,324 L940,325 L960,324 L980,322 L1000,318 L1020,312 L1040,306 L1060,300 L1080,295 L1100,292 L1120,293 L1140,296 L1160,301 L1180,308 L1200,315 L1220,321 L1240,326 L1260,329 L1280,332 L1300,333 L1320,336 L1340,339 L1360,344 L1380,350 L1400,357 L1420,364 L1440,371 L1460,375 L1480,376 L1500,375 L1520,371 L1540,366 L1560,361 L1580,356 L1600,354 L1600,520 Z%22/%3E%3Cpath fill=%22%23222b2b%22 d=%22M0,520 L0,438 L20,437 L40,438 L60,441 L80,445 L100,449 L120,452 L140,455 L160,455 L180,452 L200,448 L220,442 L240,436 L260,429 L280,424 L300,420 L320,417 L340,416 L360,414 L380,412 L400,409 L420,406 L440,401 L460,395 L480,391 L500,387 L520,386 L540,387 L560,390 L580,395 L600,400 L620,406 L640,410 L660,413 L680,414 L700,414 L720,413 L740,413 L760,412 L780,413 L800,416 L820,419 L840,422 L860,424 L880,426 L900,425 L920,423 L940,420 L960,417 L980,413 L1000,411 L1020,411 L1040,414 L1060,418 L1080,423 L1100,429 L1120,435 L1140,439 L1160,442 L1180,444 L1200,445 L1220,445 L1240,447 L1260,449 L1280,452 L1300,456 L1320,460 L1340,464 L1360,466 L1380,467 L1400,464 L1420,460 L1440,454 L1460,447 L1480,441 L1500,435 L1520,431 L1540,428 L1560,427 L1580,427 L1600,426 L1600,520 Z%22/%3E%3C/svg%3E") bottom/100% 46% no-repeat}}
-
+.card{border-color:#2f3a35}
 </style></head><body>
 <div id="stage">
   <canvas id="cv" aria-hidden="true"></canvas>
@@ -248,9 +226,7 @@ body{background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3
 <div id="tools">
   <button class="btn" id="zin" aria-label="Zoom in" title="Zoom in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="btn" id="zout" aria-label="Zoom out" title="Zoom out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-  <button class="btn" id="zfit" aria-label="Show whole state" title="Show whole state"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-  <button class="btn" id="theme" aria-label="Theme: light" title="Theme: light"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg></button>
-</div>
+  <button class="btn" id="zfit" aria-label="Show whole state" title="Show whole state"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 <div id="foot"><button id="srcbtn" aria-expanded="false" aria-controls="sources"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>Sources</button></div>
 <section id="sources" class="card" aria-label="Sources"><h2>Sources</h2><dl id="srclist"></dl>
   <p>Boundaries are generalised for display. They are not for legal or election-administration use.</p></section>
@@ -271,7 +247,7 @@ const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const svg=$('map'),cam=$('cam'),geo=$('geo'),labG=$('labels'),tip=$('tip'),panel=$('panel');
 const META={};H.layers.forEach(l=>META[l.key]=l);
 const DIST={cd:1,sldu:1,sldl:1};
-const S={layer:null,sel:null,k:1,tx:0,ty:0,fitK:1,vw:0,vh:0,theme:'light'};
+const S={layer:null,sel:null,k:1,tx:0,ty:0,fitK:1,vw:0,vh:0};
 const L={};                       /* parsed layers: {items, g (svg group), byId} */
 function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;}
 function load(key){
@@ -386,7 +362,6 @@ function paint(moving){
   blit();clearTimeout(PC.settle);PC.settle=setTimeout(()=>{renderCrisp();blit();},110);
 }
 function repaint(){if(PC)PC.cam=null;paint(false);}
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',repaint);
 
 /* ---------- layer switching ---------- */
 function setLayer(key,keepSel){
@@ -656,22 +631,12 @@ q.addEventListener('keydown',ev=>{
   else if(ev.key==='Enter'){ev.preventDefault();if(cur>=0)pick(cur);}
   else if(ev.key==='Escape'){q.value='';search();}});
 
-/* ---------- sources, theme, hint, hash ---------- */
+/* ---------- sources, hint, hash ---------- */
 const sl=$('srclist');
 for(const l of H.layers){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=l.tab;
   dd.textContent=l.source+(l.vintage?' · '+l.vintage:'');if(l.note){const w=document.createElement('div');w.className='warn';w.textContent=l.note;dd.appendChild(w);}sl.append(dt,dd);}
 function toggleSources(on){$('sources').classList.toggle('on',on);$('srcbtn').setAttribute('aria-expanded',String(on));}
 $('srcbtn').onclick=()=>toggleSources(!$('sources').classList.contains('on'));
-/* light by default: the page is read in daylight, in offices and in the field.
-   The button cycles light, dark, match system; the choice is remembered. */
-const TH={auto:'match system',light:'light',dark:'dark'},NEXT={light:'dark',dark:'auto',auto:'light'};
-function setTheme(t,save){S.theme=t;
-  if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;
-  $('theme').setAttribute('aria-label','Theme: '+TH[t]);$('theme').title='Theme: '+TH[t];
-  if(save)try{localStorage.setItem('theme',t);}catch(e){}repaint();if(S.layer)scheduleLabels(true);}
-$('theme').onclick=()=>setTheme(NEXT[S.theme],true);
-let saved=null;try{saved=localStorage.getItem('theme');}catch(e){}
-setTheme(TH[saved]?saved:'light',false);
 let hinted=false;function hint(){if(!hinted){hinted=true;$('hint').style.opacity=0;}}
 function writeHash(){const h='#'+S.layer+(S.sel?'/'+encodeURIComponent(S.sel.id):'');
   if(location.hash!==h)history.replaceState(null,'',h);}
