@@ -600,7 +600,8 @@ function addStats(it,add){const s=statRow(it);if(!s)return false;
     /* counties whose figures are not posted yet: say so rather than show a partial count as whole */
     const miss=cids.filter(c=>t.missing&&t.missing[c]).map(c=>t.missing[c]+' County');
     if(cids.length&&miss.length===cids.length){add(t.label,'Not yet posted for '+miss.join(', '),true);continue;}
-    const node=T>0?(t.kind==='race'?voteNode(s[k+'r'],s[k+'d'],T,t.cand):regNode(s,t)):
+    /* a plain count (straight-party votes for one party): zero is a real answer, so always shown */
+    const node=t.kind==='count'?countNode(T):T>0?(t.kind==='race'?voteNode(s[k+'r'],s[k+'d'],T,t.cand):regNode(s,t)):
       (t.kind==='race'?'No votes placed here':'No registered voters placed here');
     if(typeof node!=='string'){
       if(x>=50&&it.layer!=='county')node.append(note(   /* a county's own total is exact */ (x>=950?'Estimated':'About '+Math.round(x/10)+'% estimated')+' from county-wide totals'));
@@ -608,6 +609,8 @@ function addStats(it,add){const s=statRow(it);if(!s)return false;
     add(t.label,node,true);}
   return true;}
 function note(t){const u=document.createElement('span');u.className='rt';u.textContent=t;return u;}
+function countNode(T){const w=document.createElement('div');w.className='vote';const n=Math.round(T||0);
+  const top=document.createElement('div');top.textContent=n.toLocaleString()+(n===1?' vote':' votes');w.append(top);return w;}
 /* party registration: the total, then each party's share; Libertarian also as a count */
 function regNode(s,t){const k=t.key,T=s[k+'t'],w=document.createElement('div');w.className='vote';
   const top=document.createElement('div');top.textContent=Math.round(T).toLocaleString()+' registered';
@@ -623,7 +626,7 @@ function statsNote(p,it){const T=stats();if(!T)return;
   const seen=new Set();
   for(const t of T.src.tallies||[]){if(seen.has(t.source_url+t.how))continue;seen.add(t.source_url+t.how);
     const same=t.direct&&it.layer==='precinct';   /* counted on the map's own precincts */
-    p.append((seen.size>1?' ':'')+(t.kind==='race'?'Votes':'Registration')+': ',link(t.source_url,t.source),
+    p.append((seen.size>1?' ':'')+(t.kind==='registration'?'Registration':'Votes')+': ',link(t.source_url,t.source),
       same?'.':it.layer==='precinct'?', estimated for this precinct from the '+t.how+' by voting-age population.':
       ', '+t.how+' placed onto these lines by voting-age population.');}}
 function closePanel(quiet){panel.classList.remove('on');document.body.classList.remove('sheet');S.sel=null;
