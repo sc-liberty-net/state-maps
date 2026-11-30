@@ -610,7 +610,7 @@ function addStats(it,add){const s=statRow(it);if(!s)return false;
     /* one Libertarian candidate in one contest: shown only where that contest was on the ballot */
     if(t.kind==='lib'&&(!inWhere(it,t.where)||!(s[k+'n']>0)))continue;
     /* a plain count (straight-party votes for one party): zero is a real answer, so always shown */
-    const node=t.kind==='lib'?libNode(T,s[k+'n'],t.cand):t.kind==='count'?countNode(T):T>0?(t.kind==='race'?voteNode(s[k+'r'],s[k+'d'],T,t.cand):regNode(s,t)):
+    const node=t.kind==='lib'?libNode(T,s[k+'n'],t):t.kind==='count'?countNode(T):T>0?(t.kind==='race'?voteNode(s[k+'r'],s[k+'d'],T,t.cand):regNode(s,t)):
       (t.kind==='race'?'No votes placed here':'No registered voters placed here');
     if(typeof node!=='string'){
       if(x>=50&&it.layer!=='county')node.append(note(   /* a county's own total is exact */ (x>=950?'Estimated':'About '+Math.round(x/10)+'% estimated')+' from county-wide totals'));
@@ -622,10 +622,12 @@ function inWhere(it,w){if(!w)return true;
   for(const [L,id] of Object.entries(w)){if(it.layer===L){if(it.id!==id)return false;continue;}
     const j=load(L).items.findIndex(x=>x.id===id);if(!((it.x&&it.x[L])||[]).includes(j))return false;}
   return true;}
-function libNode(T,N,c){const w=document.createElement('div');w.className='vote';const n=Math.round(T||0),p=100*n/N;
-  const top=document.createElement('div');top.textContent=c+' (L) '+n.toLocaleString()+(n===1?' vote':' votes');
+/* a Libertarian on the ballot under another label (Tennessee's Independents) says so */
+function libNode(T,N,t){const w=document.createElement('div');w.className='vote';const n=Math.round(T||0),p=100*n/N;
+  const top=document.createElement('div');top.textContent=t.cand+' ('+(t.party||'L')+') '+n.toLocaleString()+(n===1?' vote':' votes');
   const u=document.createElement('span');u.className='rt';
-  u.textContent=(p>0&&p<0.1?'<0.1':p.toFixed(1))+'% of '+Math.round(N).toLocaleString()+' cast';
+  u.textContent=(t.listed?'Libertarian '+(t.lp==='nominee'?'nominee':'endorsed')+', listed as '+t.listed+' · ':'')
+    +(p>0&&p<0.1?'<0.1':p.toFixed(1))+'% of '+Math.round(N).toLocaleString()+' cast';
   w.append(top,u);return w;}
 function note(t){const u=document.createElement('span');u.className='rt';u.textContent=t;return u;}
 function countNode(T){const w=document.createElement('div');w.className='vote';const n=Math.round(T||0);
