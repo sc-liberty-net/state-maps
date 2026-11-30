@@ -493,6 +493,8 @@ function subline(it){
 }
 function nameOf(k,j){return load(k).items[j].label;}
 function num(s){return /^\d+$/.test(s)?String(+s):s;}
+/* the roster's district key, as reps.py key() writes it: 7, 10A, B, AT-LARGE */
+function repKey(s){s=String(s).trim();if(/^(0|00|al|at[- ]large)$/i.test(s))return 'AT-LARGE';return /^\d+$/.test(s)?String(+s):s.toUpperCase();}
 function sqmi(m2){const v=m2/2589988.11;return v<10?v.toFixed(1):Math.round(v).toLocaleString();}
 
 /* ---------- selection + inspector ---------- */
@@ -542,7 +544,7 @@ function cmp(a,b){return a.localeCompare(b,undefined,{numeric:true});}
 let REPS;
 function reps(){if(REPS===undefined){const e=$('REPS');REPS=e?JSON.parse(e.textContent):null;}return REPS;}
 function repRow(key,it){const R=reps();if(!R||!R[key]||!it)return null;
-  const n=num(it.short||it.label),r=R[key].rows[n]||null;
+  const n=num(it.short||it.label),r=R[key].rows[repKey(it.short||it.label)]||null;
   if(r&&R[key].redrawn)for(const x of [].concat(r))x.old='the old District '+n;   /* new lines on the map; the outgoing member serves the old ones */
   return r;}
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -620,7 +622,10 @@ function addStats(it,add){const s=statRow(it);if(!s)return false;
       (t.kind==='race'?'No votes placed here':'No registered voters placed here');
     if(typeof node!=='string'){
       if(x>=50&&it.layer!=='county')node.append(note(   /* a county's own total is exact */ (x>=950?'Estimated':'About '+Math.round(x/10)+'% estimated')+' from county-wide totals'));
-      if(miss.length)node.append(note('Leaves out '+miss.join(', ')+' (not yet posted)'));}
+      if(miss.length)node.append(note('Leaves out '+miss.join(', ')+' (not yet posted)'));
+      /* a state that counts some ballots by district (Alaska): a precinct shows its own lines only */
+      if(t.dw&&it.layer==='precinct')node.append(note(t.kind==='registration'?'Leaves out voters listed only by district':
+        'This precinct\'s own votes only: absentee, early and other ballots are counted by House district'));}
     add(t.label,node,true);}
   return true;}
 /* a district contest's line belongs to the shapes that overlap that district (and the district itself) */
