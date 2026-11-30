@@ -114,6 +114,8 @@ body.sheet #tools{right:352px}   /* a tall inspector reaches the bottom: the too
 .reps{margin-top:6px;display:grid;gap:7px}
 .reps:first-child{margin-top:0}
 .rep{line-height:1.35}
+.reps .seat{font-size:11.5px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:-5px}
+.seatrows{display:grid;gap:7px}
 .rep a,#psrc a{color:var(--accent);text-underline-offset:2px}
 .rep .rk{font-size:11.5px;color:var(--ink-2);border:1px solid var(--rule);border-radius:4px;padding:0 4px;white-space:nowrap}
 .rep .rt,.rep.rt{display:block;color:var(--ink-2);font-size:12px}
@@ -502,14 +504,14 @@ function select(it,frame){
   if(it.np!=null&&META.precinct)add('Precincts',it.np.toLocaleString());
   const x=it.x||{},used=[];
   const own=repRow(it.layer,it);
-  if(own){add(reps()[it.layer].office,repNode(own),true);used.push(own);}
+  if(own){add(reps()[it.layer].office,repNode(own),true);used.push(...[].concat(own));}
   const st=addStats(it,add);
   for(const l of H.layers){if(l.key===it.layer||!x[l.key])continue;
     const js=x[l.key];if(!js.length)continue;
     const c=chips(l.key,js);
     /* a precinct sits in one district per layer: show that district's members under its chip */
     if(it.layer==='precinct'&&js.length===1){const r=repRow(l.key,load(l.key).items[js[0]]);
-      if(r){const w=document.createElement('div');w.append(c,repNode(r));add(l.noun.replace(/^State /,''),w,true);used.push(r);continue;}}
+      if(r){const w=document.createElement('div');w.append(c,repNode(r));add(l.noun.replace(/^State /,''),w,true);used.push(...[].concat(r));continue;}}
     add(js.length===1?l.noun.replace(/^State /,''):l.tab,c);}
   if(it.code)add('Precinct code',it.code);
   srcNote(used,st&&it);
@@ -535,7 +537,7 @@ let REPS;
 function reps(){if(REPS===undefined){const e=$('REPS');REPS=e?JSON.parse(e.textContent):null;}return REPS;}
 function repRow(key,it){const R=reps();if(!R||!R[key]||!it)return null;
   const n=num(it.short||it.label),r=R[key].rows[n]||null;
-  if(r&&R[key].redrawn)r.old='the old District '+n;   /* new lines on the map; the outgoing member serves the old ones */
+  if(r&&R[key].redrawn)for(const x of [].concat(r))x.old='the old District '+n;   /* new lines on the map; the outgoing member serves the old ones */
   return r;}
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fdate(s){const p=s.split('-').map(Number);return p[2]+' '+MON[p[1]-1]+' '+p[0];}
@@ -547,7 +549,12 @@ function person(p,tail){const d=document.createElement('div');d.className='rep';
   if(tail){const t=document.createElement('span');t.className='rt';t.textContent=tail;d.append(t);}
   return d;}
 function line(t){const d=document.createElement('div');d.className='rep rt';d.textContent=t;return d;}
+/* a multi-member district (Idaho's House seats A and B): one members block, a heading per seat */
 function repNode(r){
+  if(Array.isArray(r)){const w=document.createElement('div');w.className='reps';
+    for(const x of r){const h=document.createElement('div');h.className='seat';h.textContent='Seat '+x.seat;
+      const s=repNode(x);s.className='seatrows';w.append(h,s);}
+    return w;}
   const w=document.createElement('div');w.className='reps';
   const T=r.takes_office?fdate(r.takes_office):'',after=!!r.takes_office&&today()>=r.takes_office;
   switch(r.seat_status){
@@ -600,14 +607,26 @@ function addStats(it,add){const s=statRow(it);if(!s)return false;
     /* counties whose figures are not posted yet: say so rather than show a partial count as whole */
     const miss=cids.filter(c=>t.missing&&t.missing[c]).map(c=>t.missing[c]+' County');
     if(cids.length&&miss.length===cids.length){add(t.label,'Not yet posted for '+miss.join(', '),true);continue;}
+    /* one Libertarian candidate in one contest: shown only where that contest was on the ballot */
+    if(t.kind==='lib'&&(!inWhere(it,t.where)||!(s[k+'n']>0)))continue;
     /* a plain count (straight-party votes for one party): zero is a real answer, so always shown */
-    const node=t.kind==='count'?countNode(T):T>0?(t.kind==='race'?voteNode(s[k+'r'],s[k+'d'],T,t.cand):regNode(s,t)):
+    const node=t.kind==='lib'?libNode(T,s[k+'n'],t.cand):t.kind==='count'?countNode(T):T>0?(t.kind==='race'?voteNode(s[k+'r'],s[k+'d'],T,t.cand):regNode(s,t)):
       (t.kind==='race'?'No votes placed here':'No registered voters placed here');
     if(typeof node!=='string'){
       if(x>=50&&it.layer!=='county')node.append(note(   /* a county's own total is exact */ (x>=950?'Estimated':'About '+Math.round(x/10)+'% estimated')+' from county-wide totals'));
       if(miss.length)node.append(note('Leaves out '+miss.join(', ')+' (not yet posted)'));}
     add(t.label,node,true);}
   return true;}
+/* a district contest's line belongs to the shapes that overlap that district (and the district itself) */
+function inWhere(it,w){if(!w)return true;
+  for(const [L,id] of Object.entries(w)){if(it.layer===L){if(it.id!==id)return false;continue;}
+    const j=load(L).items.findIndex(x=>x.id===id);if(!((it.x&&it.x[L])||[]).includes(j))return false;}
+  return true;}
+function libNode(T,N,c){const w=document.createElement('div');w.className='vote';const n=Math.round(T||0),p=100*n/N;
+  const top=document.createElement('div');top.textContent=c+' (L) '+n.toLocaleString()+(n===1?' vote':' votes');
+  const u=document.createElement('span');u.className='rt';
+  u.textContent=(p>0&&p<0.1?'<0.1':p.toFixed(1))+'% of '+Math.round(N).toLocaleString()+' cast';
+  w.append(top,u);return w;}
 function note(t){const u=document.createElement('span');u.className='rt';u.textContent=t;return u;}
 function countNode(T){const w=document.createElement('div');w.className='vote';const n=Math.round(T||0);
   const top=document.createElement('div');top.textContent=n.toLocaleString()+(n===1?' vote':' votes');w.append(top);return w;}
