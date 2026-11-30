@@ -628,11 +628,12 @@ function inWhere(it,w){if(!w)return true;
   for(const [L,id] of Object.entries(w)){if(it.layer===L){if(it.id!==id)return false;continue;}
     const j=load(L).items.findIndex(x=>x.id===id);if(!((it.x&&it.x[L])||[]).includes(j))return false;}
   return true;}
-/* a Libertarian on the ballot under another label (Tennessee's Independents) says so */
+/* a Libertarian on the ballot under another label (Tennessee's Independents) says so, and how the party backed them */
+const LPREL={nominee:'Libertarian nominee',endorsed:'Libertarian endorsed',claimed:'claimed by the Libertarian Party after the election'};
 function libNode(T,N,t){const w=document.createElement('div');w.className='vote';const n=Math.round(T||0),p=100*n/N;
   const top=document.createElement('div');top.textContent=t.cand+' ('+(t.party||'L')+') '+n.toLocaleString()+(n===1?' vote':' votes');
   const u=document.createElement('span');u.className='rt';
-  u.textContent=(t.listed?'Libertarian '+(t.lp==='nominee'?'nominee':'endorsed')+', listed as '+t.listed+' · ':'')
+  u.textContent=(t.listed?LPREL[t.lp]+', listed as '+t.listed+' · ':'')
     +(p>0&&p<0.1?'<0.1':p.toFixed(1))+'% of '+Math.round(N).toLocaleString()+' cast';
   w.append(top,u);return w;}
 function note(t){const u=document.createElement('span');u.className='rt';u.textContent=t;return u;}
