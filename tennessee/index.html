@@ -560,7 +560,8 @@ function line(t){const d=document.createElement('div');d.className='rep rt';d.te
 /* a multi-member district (Idaho's House seats A and B): one members block, a heading per seat */
 function repNode(r){
   if(Array.isArray(r)){const w=document.createElement('div');w.className='reps';
-    for(const x of r){const h=document.createElement('div');h.className='seat';h.textContent='Seat '+x.seat;
+    for(const x of r){const h=document.createElement('div');h.className='seat';   /* "Seat A", "Seat 2"; a named seat as named */
+      h.textContent=String(x.seat).length<=3?'Seat '+x.seat:x.seat;
       const s=repNode(x);s.className='seatrows';w.append(h,s);}
     return w;}
   const w=document.createElement('div');w.className='reps';
