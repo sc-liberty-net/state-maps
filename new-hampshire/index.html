@@ -5,7 +5,7 @@
 <title>New Hampshire Political Boundaries</title>
 <meta name="description" content="Interactive map of New Hampshire counties, congressional districts, state legislative districts and precincts.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Bitter:wght@700..800&display=swap" rel="stylesheet">
 <style>
 :root{
   --sea:#e9e5dc; --land:#fbfaf6; --ink:#1c1a17; --ink-2:#55504a; --ink-3:#7b756c;
@@ -173,7 +173,27 @@ body.sheet #tools{right:352px}   /* a tall inspector reaches the bottom: the too
   #tip{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--sea:#e8eae4;--land:#ffffff;--ink:#161616;--ink-2:#45463f;--ink-3:#5e5f57;--rule:#c6c9c0;--hair:#b4b9ae;--panel:#ffffff;--panel-2:#eef1e9;--accent:#1d5fa6;--on-accent:#ffffff;--focus:#c2361f;--sel:#c2361f;--county-line:#3a3a36;--halo:#ffffff;--fill-op:.72;--cty-fill:#f5f7f1;--shadow:0 1px 0 rgba(0,0,0,.05);--c0:#a8cbe8;--c1:#bcdba8;--c2:#e6c79e;--c3:#d3bde3;--c4:#f2b8ad;--c5:#dcdb96;--c6:#a3d6c9;--c7:#d6d0c4;--font-ui:"Archivo",system-ui,sans-serif;--font-display:"Archivo",system-ui,sans-serif;--lbl:11.5;--lbl-n:13;--halo-w:3;--halo-n:3.5}
 
+body{background-image:linear-gradient(color-mix(in srgb,var(--rule) 45%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--rule) 45%,transparent) 1px,transparent 1px);
+  background-size:64px 64px;background-position:-1px -1px}
+.card{border-radius:2px;border:1px solid var(--ink);box-shadow:none}
+.brand{border-bottom:3px double var(--ink);margin:0 0 6px;padding:16px 18px 12px}
+.brand h1{text-transform:uppercase;letter-spacing:.14em;font-weight:800;font-stretch:72%;font-size:30px;line-height:1}
+.brand p{text-transform:uppercase;letter-spacing:.16em;font-size:10.5px;font-weight:600;margin-top:8px}
+.lyr{border-radius:0;font-stretch:90%}.lyr-name{font-weight:600;letter-spacing:.01em}
+.lyr::before{border-radius:0;width:12px;height:12px}
+.lyr:has(input:checked)::before{border:3.5px solid var(--accent)}
+#q,.btn,#srcbtn,.xchip{border-radius:2px}
+.btn,#srcbtn{border-color:var(--ink);box-shadow:none}
+#pname{text-transform:uppercase;letter-spacing:.06em;font-weight:800;font-stretch:72%;font-size:26px;line-height:1.05}
+#pfacts dt,#sources dt{text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:600}
+#sources h2{text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-stretch:72%;font-size:18px}
+.lbl{font-stretch:75%;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.lbl.n{letter-spacing:.02em}
+.outline{stroke-width:1.8}
+@media (max-width:760px){.brand{margin:0;border-bottom:0}.brand h1{font-size:22px}.lyr{border-color:var(--ink)}}:root{--sea:#e6e9ea;--accent:#2f5d50;--sel:#2f5d50;--focus:#1d5fa6;--on-accent:#ffffff;--c0:#c3d3c6;--c1:#e6d3a4;--c2:#b6cfe0;--c3:#e2c3c0;--c4:#d3c8dc;--c5:#c7dbcf;--c6:#ead9b8;--c7:#cdd3da;--font-display:"Bitter",system-ui,sans-serif}
+.brand h1{font-family:var(--font-display);text-transform:uppercase;letter-spacing:.1em;font-weight:800;font-stretch:normal;font-size:30px}#pname{font-family:var(--font-display);font-weight:800;font-stretch:normal;text-transform:uppercase;letter-spacing:.05em;font-size:26px}#sources h2{font-family:var(--font-display);font-weight:800;font-stretch:normal}.brand{background:#2b3a45;border-bottom:3px solid var(--ink);margin:0 0 6px}.brand h1,.brand p{color:#f1efe9}body{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1600 520%22 preserveAspectRatio=%22none%22%3E%3Cpath fill=%22%23dde2e4%22 d=%22M0,520 L0,170 L52,137 L76,98 L146,179 L165,149 L177,127 L209,174 L277,133 L287,100 L382,177 L437,118 L455,85 L512,156 L544,140 L553,116 L591,166 L652,164 L664,121 L717,190 L761,129 L759,81 L816,174 L835,125 L845,70 L879,178 L916,114 L943,81 L991,162 L1050,150 L1076,145 L1155,156 L1219,140 L1222,108 L1290,179 L1345,168 L1349,147 L1418,173 L1449,157 L1452,112 L1485,190 L1514,143 L1530,122 L1572,171 L1603,167 L1603,147 L1640,183 L1600,520 Z%22/%3E%3Cpath fill=%22%23d0d7da%22 d=%22M0,520 L0,253 L66,218 L78,181 L137,256 L204,224 L215,189 L277,260 L308,208 L313,179 L351,241 L372,253 L376,224 L401,268 L465,227 L468,188 L531,271 L595,208 L627,154 L708,251 L749,233 L770,202 L819,271 L864,204 L860,165 L913,244 L972,221 L975,194 L1046,258 L1115,217 L1138,179 L1214,242 L1255,219 L1264,191 L1321,258 L1373,220 L1405,178 L1477,265 L1515,202 L1529,160 L1583,245 L1632,213 L1650,173 L1702,249 L1600,520 Z%22/%3E%3Cpath fill=%22%23c3ccd0%22 d=%22M0,520 L0,336 L53,302 L59,268 L127,335 L168,302 L169,261 L214,345 L261,300 L269,264 L320,338 L360,313 L378,281 L421,345 L440,302 L446,268 L471,343 L514,313 L521,275 L569,345 L629,331 L636,314 L692,336 L748,301 L762,261 L817,341 L871,322 L895,302 L971,349 L1051,312 L1070,299 L1143,328 L1167,313 L1177,277 L1222,338 L1246,318 L1248,297 L1277,328 L1344,309 L1347,291 L1422,335 L1495,322 L1491,306 L1572,329 L1606,311 L1619,282 L1655,350 L1600,520 Z%22/%3E%3Cpath fill=%22%23b5c0c6%22 d=%22M0,520 L0,418 L41,389 L61,360 L118,416 L192,411 L209,395 L282,428 L345,418 L357,405 L418,429 L478,409 L495,403 L570,423 L619,408 L621,405 L671,418 L718,402 L742,387 L819,414 L875,398 L892,366 L955,428 L1020,385 L1039,359 L1111,413 L1193,408 L1208,403 L1286,416 L1342,388 L1366,357 L1462,414 L1483,395 L1490,367 L1512,418 L1542,411 L1559,405 L1596,419 L1615,393 L1621,357 L1650,422 L1600,520 Z%22/%3E%3C/svg%3E") bottom/100% 44% no-repeat,var(--sea)}
 </style></head><body>
 <div id="stage">
   <canvas id="cv" aria-hidden="true"></canvas>
