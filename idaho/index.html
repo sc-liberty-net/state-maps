@@ -47,7 +47,8 @@ button,input{font:inherit;color:inherit}
 #stage{position:fixed;inset:0;touch-action:none}
 #map,#cv{position:absolute;inset:0;display:block;width:100%;height:100%}
 #map{cursor:grab;outline:none}
-#cv{display:none;pointer-events:none}
+#cv{pointer-events:none}
+#land,#oline{display:none}   /* drawn on the canvas; the outline still carries the skin's stroke */
 #map.panning{cursor:grabbing}
 .land{fill:var(--land)}
 .outline{fill:none;stroke:var(--ink);stroke-width:1.3;vector-effect:non-scaling-stroke;pointer-events:none;stroke-linejoin:round}
@@ -327,45 +328,45 @@ function load(key){
     let s='M'+xs[0]+' '+ys[0]+'l';
     for(let i=1;i<m;i++){const dx=xs[i]-xs[i-1],dy=ys[i]-ys[i-1];s+=(i>1&&dx>=0?' ':'')+dx+(dy<0?'':' ')+dy;}
     return s+'z';};
-  const lazy=key==='precinct';   /* canvas-drawn: a path string is only needed for marks */
+  const lazy=key==='precinct';   /* thousands of shapes: a path string is only built when one is drawn or marked */
   items.forEach((it,i)=>{it.i=i;it.layer=key;if(it.short==null)it.short=it.label;
     if(lazy){let d=null;Object.defineProperty(it,'d',{get(){return d||(d=it.r.map(ringD).join(''));}});}
-    else{it.d=it.r.map(ringD).join('');delete it.r;}
+    else it.d=it.r.map(ringD).join('');   /* rings kept: the canvas hit-test reads them */
     byId.set(it.id,it);});
   L[key]={items,byId,g:null,ctx:null,A,F:J.arcs};return L[key];
 }
-function build(key){
-  const o=load(key);if(o.g)return o;
-  const cls=key==='county'?'cty':key==='precinct'?'pct':'dist';
-  const g=el('g',{class:'lay '+cls,transform:'scale('+H.q+')'});
-  const frag=document.createDocumentFragment();
-  for(const it of o.items){
-    const p=el('path',{d:it.d});p.dataset.i=it.i;
-    if(it.col!=null)p.setAttribute('fill','var(--c'+it.col+')');
-    frag.appendChild(p);
-  }
-  g.appendChild(frag);g.style.display='none';
-  geo.insertBefore(g,geo.firstChild);o.g=g;return o;
-}
-function ctxLines(){ /* county outlines over district & precinct fills, built once */
-  const o=load('county');if(o.ctx)return o.ctx;
-  const g=el('g',{transform:'scale('+H.q+')'});
-  g.appendChild(el('path',{class:'ctx',d:o.items.map(i=>i.d).join('')}));
-  geo.appendChild(g);o.ctx=g;return g;
-}
 $('land').setAttribute('d',H.state);$('oline').setAttribute('d',H.state);
 
-/* ---------- precincts on canvas (O1) ----------
-   Thousands of SVG paths re-rasterise on every camera frame. Precincts are drawn on a
-   canvas instead: each shared border stroked once from the arcs, rendered crisp into an
-   offscreen bitmap with a margin, and while the camera moves that bitmap is only
-   re-positioned. A crisp render follows when the camera settles. Hit-testing uses a
-   build-time-bbox grid plus an even-odd test on the shape's own rings. */
-const cv=$('cv'),cvx=cv.getContext('2d');let PC=null;
+/* ---------- every layer on canvas (O1) ----------
+   An SVG map re-rasterises every path on each camera frame; in Firefox the dashed,
+   non-scaling county lines over a district layer cost 50-66 ms a frame (measured 2 Dec
+   2026). Every layer is drawn on a canvas instead: each shared border stroked once from
+   the arcs, rendered crisp into an offscreen bitmap with a margin, and while the camera
+   moves that bitmap is only re-positioned. A crisp render follows when the camera
+   settles. Colours, widths, dashes and blend come from the skin's own CSS rules, read
+   once from hidden probe elements. Hit-testing uses a build-time-bbox grid plus an
+   even-odd test on the shape's own rings. The SVG keeps only marks and labels. */
+const cv=$('cv'),cvx=cv.getContext('2d'),PL={};let G=null,STY=null;
 function arcPath(F){let s='';for(const f of F){if(f.length<4)continue;s+='M'+f[0]+' '+f[1]+'l';
   for(let i=2;i<f.length;i+=2)s+=(i>2&&f[i]>=0?' ':'')+f[i]+(f[i+1]<0?'':' ')+f[i+1];}return new Path2D(s);}
-function prepCanvas(){
-  if(PC)return PC;const o=load('precinct');
+function sty(){
+  if(STY)return STY;
+  const box=el('g',{style:'display:none'}),gd=el('g',{class:'lay dist'}),pd=el('path',{}),gc=el('g',{class:'lay cty'}),pc=el('path',{}),x=el('path',{class:'ctx'});
+  gd.appendChild(pd);gc.appendChild(pc);box.append(gd,gc,x);geo.appendChild(box);
+  const cs=e=>getComputedStyle(e),n=v=>parseFloat(v)||0,R=cs(document.documentElement),V=k=>R.getPropertyValue(k).trim();
+  const D=cs(pd),C=cs(pc),X=cs(x),O=cs($('oline')),dash=X.strokeDasharray;
+  STY={land:V('--land'),hair:V('--hair'),ink2:V('--ink-2'),panel2:V('--panel-2'),col:[],
+    dOp:n(D.fillOpacity),dStroke:D.stroke,dW:n(D.strokeWidth),blend:cs(gd).mixBlendMode||'normal',
+    cFill:C.fill,cStroke:C.stroke,cW:n(C.strokeWidth),
+    xStroke:X.stroke,xW:n(X.strokeWidth),xOp:+X.opacity,
+    xDash:!dash||dash==='none'?[]:dash.split(/[\s,]+/).map(n).filter(v=>v>0),
+    oStroke:O.stroke,oW:n(O.strokeWidth)};
+  STY.c=i=>STY.col[i]||(STY.col[i]=V('--c'+i));
+  box.remove();return STY;
+}
+function prep(key){
+  if(PL[key])return PL[key];const o=load(key);
+  if(!G)G={cty:META.county?arcPath(load('county').F):null,land:new Path2D(H.state),grp:null};
   const cs=Math.max(H.w,H.h)/96,cols=Math.ceil(H.w/cs)+1,rows=Math.ceil(H.h/cs)+1,cells=Array.from({length:cols*rows},()=>[]);
   o.items.forEach((it,i)=>{const b=it.bbox;
     for(let r=Math.max(0,Math.floor(b[1]/cs));r<=Math.min(rows-1,Math.floor(b[3]/cs));r++)
@@ -374,22 +375,20 @@ function prepCanvas(){
   const T=16,tw=H.w/T,th=H.h/T,buck=new Map(),q=H.q;
   for(const f of o.F){if(f.length<4)continue;let x=f[0],y=f[1],x0=x,x1=x,y0=y,y1=y;
     for(let i=2;i<f.length;i+=2){x+=f[i];y+=f[i+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
-    const key=Math.min(T-1,Math.floor((x0+x1)/2*q/tw))+T*Math.min(T-1,Math.floor((y0+y1)/2*q/th));
-    let b=buck.get(key);if(!b)buck.set(key,b={F:[],bb:[1e9,1e9,-1e9,-1e9]});b.F.push(f);
+    const k=Math.min(T-1,Math.floor((x0+x1)/2*q/tw))+T*Math.min(T-1,Math.floor((y0+y1)/2*q/th));
+    let b=buck.get(k);if(!b)buck.set(k,b={F:[],bb:[1e9,1e9,-1e9,-1e9]});b.F.push(f);
     b.bb=[Math.min(b.bb[0],x0*q),Math.min(b.bb[1],y0*q),Math.max(b.bb[2],x1*q),Math.max(b.bb[3],y1*q)];}
   const tiles=[...buck.values()].map(b=>({p:arcPath(b.F),bb:b.bb}));
-  PC={tiles,cty:META.county?arcPath(load('county').F):null,land:new Path2D(H.state),
-      cells,cols,rows,cs,snap:document.createElement('canvas'),cam:null,settle:0};
-  return PC;
+  return PL[key]={tiles,cells,cols,rows,cs,snap:document.createElement('canvas'),cam:null,settle:0};
 }
-function ringsOf(it){if(it._rings)return it._rings;const A=L.precinct.A;
+function ringsOf(it){if(it._rings)return it._rings;const A=L[it.layer].A;
   return it._rings=it.r.map(ring=>{const p=[];for(const j of ring){const a=A[j<0?~j:j],n=a.length/2;
     for(let t=p.length?1:0;t<n;t++){const u=j<0?n-1-t:t;p.push(a[2*u],a[2*u+1]);}}return p;});}
-function pickPrecinct(sx,sy){
-  if(!PC)return null;const x=(sx-S.tx)/S.k,y=(sy-S.ty)/S.k,c=Math.floor(x/PC.cs),r=Math.floor(y/PC.cs);
-  if(c<0||r<0||c>=PC.cols||r>=PC.rows)return null;
-  const gx=x/H.q,gy=y/H.q,o=L.precinct;
-  for(const i of PC.cells[r*PC.cols+c]){const it=o.items[i],b=it.bbox;
+function hitTest(key,sx,sy){
+  const P=PL[key];if(!P)return null;const x=(sx-S.tx)/S.k,y=(sy-S.ty)/S.k,c=Math.floor(x/P.cs),r=Math.floor(y/P.cs);
+  if(c<0||r<0||c>=P.cols||r>=P.rows)return null;
+  const gx=x/H.q,gy=y/H.q,o=L[key];
+  for(const i of P.cells[r*P.cols+c]){const it=o.items[i],b=it.bbox;
     if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;let inside=false;
     for(const p of ringsOf(it))for(let a=0,n=p.length,b2=n-2;a<n;b2=a,a+=2){const y0=p[a+1],y1=p[b2+1];
       if((y0>gy)!==(y1>gy)&&gx<p[a]+(gy-y0)*(p[b2]-p[a])/(y1-y0))inside=!inside;}
@@ -398,53 +397,79 @@ function pickPrecinct(sx,sy){
 }
 const DPR=()=>Math.min(2,devicePixelRatio||1);
 function sizeCanvas(){const d=DPR(),w=Math.round(S.vw*d),h=Math.round(S.vh*d);
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;if(PC)PC.cam=null;}}
-function renderCrisp(){
-  const d=DPR(),mx=Math.round(cv.width*.25),my=Math.round(cv.height*.25),sn=PC.snap;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;for(const k in PL)PL[k].cam=null;}}
+function renderCrisp(key){
+  const P=PL[key],o=L[key],y=sty(),d=DPR(),mx=Math.round(cv.width*.25),my=Math.round(cv.height*.25),sn=P.snap;
   if(sn.width!==cv.width+2*mx||sn.height!==cv.height+2*my){sn.width=cv.width+2*mx;sn.height=cv.height+2*my;}
-  const c=sn.getContext('2d'),css=getComputedStyle(document.documentElement),v=n=>css.getPropertyValue(n).trim();
+  const c=sn.getContext('2d');
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,sn.width,sn.height);
   const ox=mx+d*S.tx,oy=my+d*S.ty;
-  c.setTransform(d*S.k,0,0,d*S.k,ox,oy);c.fillStyle=v('--land');c.fill(PC.land);
-  const s=d*S.k*H.q;c.setTransform(s,0,0,s,ox,oy);c.lineJoin='round';c.lineCap='round';
+  c.setTransform(d*S.k,0,0,d*S.k,ox,oy);c.fillStyle=y.land;c.fill(G.land);
+  const s=d*S.k*H.q,lw=w=>w*d/s;c.setTransform(s,0,0,s,ox,oy);c.lineJoin='round';c.lineCap='round';
   const vx0=(-mx/d-S.tx)/S.k,vy0=(-my/d-S.ty)/S.k,vx1=((sn.width-mx)/d-S.tx)/S.k,vy1=((sn.height-my)/d-S.ty)/S.k;
-  let nh=0;const top=[];
-  if(HEAT){const cl=heatCls('precinct'),o=L.precinct;   /* Libertarian shading, under the borders */
-    for(const it of o.items){const k=cl[it.i],b=it.bbox;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;
-      c.fillStyle=k<0?NOFIG:GOLD[k];c.fill(it._p||(it._p=new Path2D(it.d)),'evenodd');if(k>=0)nh++;if(k===5)top.push(it._p);}}
-  cv.dataset.heat=nh;
-  c.strokeStyle=v('--hair');c.lineWidth=.7*d/s;
-  for(const t of PC.tiles){const b=t.bb;if(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1)continue;c.stroke(t.p);}
-  if(PC.cty){c.strokeStyle=v('--ink-2');c.lineWidth=1.1*d/s;c.stroke(PC.cty);}
-  if(top.length){c.strokeStyle=EDGE;c.lineWidth=1.6*d/s;for(const p of top)c.stroke(p);}   /* the top 5%, outlined over every border */
-  PC.cam={k:S.k,tx:S.tx,ty:S.ty,mx,my};
-  cv.dataset.shapes=L.precinct.items.length;
+  const vis=b=>!(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1),shape=it=>it._p||(it._p=new Path2D(it.d));
+  const borders=(g,col,w)=>{if(!w||col==='none')return;g.strokeStyle=col;g.lineWidth=lw(w);for(const t of P.tiles)if(vis(t.bb))g.stroke(t.p);};
+  let nh=0;const top=[],cl=HEAT?heatCls(key):null,hv=hovI&&hovI.layer===key?hovI:null;
+  /* fills: each shape's own colour, or its Libertarian shading; the top 5% are outlined last */
+  const fills=(g,base)=>{if(!base&&!cl)return;for(const it of o.items){if(!vis(it.bbox))continue;let f=base?base(it):null;
+    if(cl){const k=cl[it.i];f=k<0?NOFIG:GOLD[k];if(k>=0)nh++;if(k===5)top.push(shape(it));}
+    if(f){g.fillStyle=f;g.fill(shape(it),'evenodd');}}};
+  const edge=(g,w)=>{if(top.length){g.strokeStyle=EDGE;g.lineWidth=lw(w);for(const p of top)g.stroke(p);}};
+  if(key==='precinct'){
+    fills(c,null);
+    borders(c,y.hair,.7);
+    if(G.cty){c.strokeStyle=y.ink2;c.lineWidth=lw(1.1);c.stroke(G.cty);}
+    edge(c,1.6);   /* the top 5%, outlined over every border */
+  }else if(key==='county'){
+    fills(c,it=>it===hv?y.panel2:y.cFill);borders(c,y.cStroke,y.cW);edge(c,y.cW);
+  }else{
+    /* a district layer is one group in the skin (fills at --fill-op, land-coloured
+       borders), composited with the skin's blend mode, if any, over the land */
+    let g=c;
+    if(y.blend!=='normal'){if(!G.grp)G.grp=document.createElement('canvas');const gc=G.grp;
+      if(gc.width!==sn.width||gc.height!==sn.height){gc.width=sn.width;gc.height=sn.height;}
+      g=gc.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,gc.width,gc.height);
+      g.setTransform(s,0,0,s,ox,oy);g.lineJoin='round';g.lineCap='round';}
+    g.globalAlpha=y.dOp;fills(g,it=>it.col!=null?y.c(it.col):null);
+    if(hv&&vis(hv.bbox)){   /* hovered: its own fill again, so the two together reach fill-opacity + .2 */
+      const f=cl?(cl[hv.i]<0?NOFIG:GOLD[cl[hv.i]]):hv.col!=null?y.c(hv.col):null;
+      if(f){g.globalAlpha=Math.min(1,.2/Math.max(.01,1-y.dOp));g.fillStyle=f;g.fill(shape(hv),'evenodd');}}
+    g.globalAlpha=1;
+    borders(g,y.dStroke,y.dW);edge(g,y.dW);
+    if(g!==c){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation=y.blend;c.drawImage(G.grp,0,0);
+      c.globalCompositeOperation='source-over';c.setTransform(s,0,0,s,ox,oy);}
+    if(G.cty&&y.xW&&y.xStroke!=='none'){   /* the county lines, dashed, over the districts */
+      c.globalAlpha=y.xOp;c.setLineDash(y.xDash.map(v=>v*d/s));c.strokeStyle=y.xStroke;c.lineWidth=lw(y.xW);
+      c.lineCap='butt';c.stroke(G.cty);c.setLineDash([]);c.lineCap='round';c.globalAlpha=1;}
+  }
+  if(y.oW&&y.oStroke!=='none'){c.setTransform(d*S.k,0,0,d*S.k,ox,oy);c.strokeStyle=y.oStroke;c.lineWidth=y.oW/S.k;c.stroke(G.land);}
+  P.cam={k:S.k,tx:S.tx,ty:S.ty,mx,my};
+  /* read by the smoke test: shades painted in this render, and shapes given a shade at all */
+  if(key===S.layer){cv.dataset.layer=key;cv.dataset.heat=nh;cv.dataset.heatn=cl?cl.reduce((n,k)=>n+(k>=0),0):0;cv.dataset.shapes=o.items.length;}
 }
-function blit(){const d=DPR(),C=PC.cam,r=S.k/C.k;cvx.setTransform(1,0,0,1,0,0);cvx.clearRect(0,0,cv.width,cv.height);
-  cvx.setTransform(r,0,0,r,d*S.tx-r*(C.mx+d*C.tx),d*S.ty-r*(C.my+d*C.ty));cvx.drawImage(PC.snap,0,0);}
+function blit(){const P=PL[S.layer],d=DPR(),C=P.cam,r=S.k/C.k;cvx.setTransform(1,0,0,1,0,0);cvx.clearRect(0,0,cv.width,cv.height);
+  cvx.setTransform(r,0,0,r,d*S.tx-r*(C.mx+d*C.tx),d*S.ty-r*(C.my+d*C.ty));cvx.drawImage(P.snap,0,0);}
 function paint(moving){
-  if(S.layer!=='precinct'||!PC)return;sizeCanvas();
-  const C=PC.cam;
-  if(!C||!moving){renderCrisp();blit();return;}
+  const key=S.layer,P=PL[key];if(!P)return;sizeCanvas();
+  if(!P.cam||!moving){renderCrisp(key);blit();return;}
   /* moving: only re-position the bitmap (soft when zoomed far in); crisp once settled.
      A mid-gesture re-render was measured to double the worst frame, so there is none. */
-  blit();clearTimeout(PC.settle);PC.settle=setTimeout(()=>{renderCrisp();blit();},110);
+  blit();clearTimeout(P.settle);P.settle=setTimeout(()=>{if(S.layer===key){renderCrisp(key);blit();}},110);
 }
-function repaint(){if(PC)PC.cam=null;paint(false);}
+function repaint(){for(const k in PL)PL[k].cam=null;paint(false);}
 
 /* ---------- layer switching ---------- */
 function setLayer(key,keepSel){
   if(!META[key])key=H.layers[0].key;
-  if(S.layer&&L[S.layer]&&L[S.layer].g){L[S.layer].g.style.display='none';L[S.layer].g.classList.remove('live');}
-  S.layer=key;const onCanvas=key==='precinct';
-  cv.style.display=onCanvas?'block':'none';$('land').style.display=onCanvas?'none':'';
-  if(onCanvas){prepCanvas();paint(!!PC.cam);}   /* pre-rendered in idle time: show it now, sharpen on settle */
-  else{const o=build(key);o.g.style.display='';o.g.classList.add('live');}
-  if(META.county){const c=ctxLines();c.style.display=(key==='county'||onCanvas)?'none':'';}
+  const was=S.layer;S.layer=key;
+  /* a left layer's bitmap is freed (it is quick to redraw), except the precincts', which
+     are slow to render and kept from the idle-time pre-render */
+  if(was&&was!==key&&was!=='precinct'&&PL[was]){const P=PL[was];clearTimeout(P.settle);P.cam=null;P.snap.width=P.snap.height=0;}
+  prep(key);paint(!!PL[key].cam);   /* pre-rendered precincts show at once and sharpen on settle */
   document.querySelectorAll('#layers input').forEach(r=>{r.checked=r.value===key;
     if(r.checked&&S.vw<=760)r.parentNode.scrollIntoView({inline:'nearest',block:'nearest'});});
   if(!keepSel)closePanel(true);
-  if(HEAT)heatApply(true);   /* the precinct canvas shades itself as it renders */
+  if(HEAT)heatApply(true);   /* the canvas shades itself as it renders */
   hoverOff();scheduleLabels(true);writeHash();
 }
 document.querySelectorAll('#layers input').forEach(r=>r.addEventListener('change',()=>setLayer(r.value)));
@@ -459,16 +484,19 @@ function measure(){const r=svg.getBoundingClientRect();S.vw=r.width;S.vh=r.heigh
   S.fitK=Math.min(aw/(hb[2]-hb[0]),ah/(hb[3]-hb[1]));}               /* home view */
 function apply(){const tr='translate('+S.tx.toFixed(2)+' '+S.ty.toFixed(2)+') scale('+S.k.toFixed(5)+')';
   cam.setAttribute('transform',tr);labG.setAttribute('transform',tr);sizeLabels();paint(true);}
-function sizeLabels(){for(const t of labG.children){t.setAttribute('font-size',(t._px/S.k).toFixed(3));
+/* label sizes follow k only: a pan rewrites nothing (Firefox re-lays-out every write) */
+let lk=0;function sizeLabels(force){if(!force&&S.k===lk)return;lk=S.k;
+  for(const t of labG.children){t.setAttribute('font-size',(t._px/S.k).toFixed(3));
   t.setAttribute('stroke-width',(t._hw/S.k).toFixed(3));}}
 let raf=0;function setCam(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;apply();});scheduleLabels();}
 const KMAX=()=>S.fitK*80,KMIN=()=>Math.min(S.fitK,S.fullK)*.7;   /* can always zoom out past the whole state */
-function fitAll(){measure();const hb=H.home;S.k=S.fitK;
+function fitAll(){measure();ZA=null;const hb=H.home;S.k=S.fitK;
   S.tx=S.pad.l+(S.vw-S.pad.l-S.pad.r-(hb[2]-hb[0])*S.k)/2-hb[0]*S.k;
   S.ty=S.pad.t+(S.vh-S.pad.t-S.pad.b-(hb[3]-hb[1])*S.k)/2-hb[1]*S.k;setCam();}
 function fitBox(b,anim){
   const w=b[2]-b[0],h=b[3]-b[1];
   if(!(isFinite(w)&&isFinite(h))||w<0||h<0)return;      /* Zerobox */
+  ZA=null;
   const aw=S.vw-S.pad.l-S.pad.r-(panel.classList.contains('on')&&S.vw>760?336:0),
         ah=S.vh-S.pad.t-S.pad.b-(S.vw<=760&&panel.classList.contains('on')?S.vh*.5:0);
   const k=Math.max(KMIN(),Math.min(KMAX(),Math.min(aw/Math.max(w,1)/1.25,ah/Math.max(h,1)/1.25)));
@@ -482,13 +510,35 @@ function fitBox(b,anim){
 }
 function zoomAt(f,cx,cy){const k2=Math.min(KMAX(),Math.max(KMIN(),S.k*f)),r=k2/S.k;
   S.tx=cx-r*(cx-S.tx);S.ty=cy-r*(cy-S.ty);S.k=k2;setCam();}
+/* Wheel, buttons, keys and double-click glide to their target zoom instead of jumping:
+   each frame closes part of the gap (time constant 65 ms), and further notches extend the
+   target. One mouse-wheel notch is 12%, whatever size the browser reports it as (Firefox
+   sends lines or large, accelerated pixel counts); a touchpad's small deltas zoom in
+   proportion to the distance scrolled. */
+let ZA=null;
+function zoomTo(f,cx,cy){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){zoomAt(f,cx,cy);return;}
+  const k=Math.min(KMAX(),Math.max(KMIN(),(ZA?ZA.k:S.k)*f));
+  if(ZA){ZA.k=k;ZA.cx=cx;ZA.cy=cy;return;}
+  ZA={k,cx,cy,t:performance.now()};
+  const step=now=>{if(!ZA)return;const a=1-Math.exp(-Math.max(1,now-ZA.t)/65);ZA.t=now;
+    const done=Math.abs(Math.log(ZA.k/S.k))<.003,k2=done?ZA.k:S.k*Math.pow(ZA.k/S.k,a),r=k2/S.k;
+    S.tx=ZA.cx-r*(ZA.cx-S.tx);S.ty=ZA.cy-r*(ZA.cy-S.ty);S.k=k2;apply();scheduleLabels();
+    if(done)ZA=null;else requestAnimationFrame(step);};
+  requestAnimationFrame(step);
+}
 function pt(ev){const r=svg.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top];}
-$('zin').onclick=()=>zoomAt(1.6,S.vw/2,S.vh/2);
-$('zout').onclick=()=>zoomAt(1/1.6,S.vw/2,S.vh/2);
+$('zin').onclick=()=>zoomTo(1.6,S.vw/2,S.vh/2);
+$('zout').onclick=()=>zoomTo(1/1.6,S.vw/2,S.vh/2);
 $('zfit').onclick=()=>fitAll();
 svg.addEventListener('wheel',ev=>{ev.preventDefault();const[x,y]=pt(ev);
-  zoomAt(Math.pow(1.0018,-ev.deltaY*(ev.deltaMode?33:1)),x,y);hint();},{passive:false});
-svg.addEventListener('dblclick',ev=>{const[x,y]=pt(ev);zoomAt(ev.shiftKey?1/2:2,x,y);});
+  let dy=ev.deltaY;   /* read before deltaMode: Firefox then reports pixels */
+  if(ev.deltaMode===1)dy*=40;else if(ev.deltaMode===2)dy*=S.vh;
+  if(!dy)return;
+  if(ev.ctrlKey){ZA=null;zoomAt(Math.exp(-Math.max(-1,Math.min(1,dy/100))),x,y);}   /* touchpad pinch: follows the fingers */
+  else{const f=Math.abs(dy)>=50?1.12:Math.exp(Math.abs(dy)/450);zoomTo(dy<0?f:1/f,x,y);}
+  hint();},{passive:false});
+svg.addEventListener('dblclick',ev=>{const[x,y]=pt(ev);zoomTo(ev.shiftKey?1/2:2,x,y);});
 addEventListener('resize',()=>{const k=S.k/S.fitK,cx=(S.vw/2-S.tx)/S.k,cy=(S.vh/2-S.ty)/S.k;measure();
   S.k=S.fitK*k;S.tx=S.vw/2-cx*S.k;S.ty=S.vh/2-cy*S.k;setCam();});
 
@@ -503,7 +553,7 @@ svg.addEventListener('pointermove',ev=>{
   if(P.has(ev.pointerId)){
     const prev=P.get(ev.pointerId),cur=pt(ev);P.set(ev.pointerId,cur);
     if(pinch&&P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
-      S.tx+=m[0]-pinch.m[0];S.ty+=m[1]-pinch.m[1];zoomAt(d/pinch.d,m[0],m[1]);pinch={d,m};return;}
+      ZA=null;S.tx+=m[0]-pinch.m[0];S.ty+=m[1]-pinch.m[1];zoomAt(d/pinch.d,m[0],m[1]);pinch={d,m};return;}
     if(down&&!down.moved&&Math.hypot(ev.clientX-down.x,ev.clientY-down.y)<5)return;
     if(down){down.moved=true;svg.classList.add('panning');hoverOff();}
     S.tx+=cur[0]-prev[0];S.ty+=cur[1]-prev[1];setCam();hint();return;
@@ -521,8 +571,8 @@ svg.addEventListener('pointercancel',ev=>endPtr(ev,true));
 svg.addEventListener('pointerleave',hoverOff);
 svg.addEventListener('keydown',ev=>{const s=60,m={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[ev.key];
   if(m){ev.preventDefault();S.tx+=m[0];S.ty+=m[1];setCam();}
-  else if(ev.key==='+'||ev.key==='='){zoomAt(1.6,S.vw/2,S.vh/2);}
-  else if(ev.key==='-'||ev.key==='_'){zoomAt(1/1.6,S.vw/2,S.vh/2);}
+  else if(ev.key==='+'||ev.key==='='){zoomTo(1.6,S.vw/2,S.vh/2);}
+  else if(ev.key==='-'||ev.key==='_'){zoomTo(1/1.6,S.vw/2,S.vh/2);}
   else if(ev.key==='0'){fitAll();}});
 document.addEventListener('keydown',ev=>{
   if(ev.key==='Escape'){if($('sources').classList.contains('on'))toggleSources(false);else closePanel();}
@@ -530,23 +580,26 @@ document.addEventListener('keydown',ev=>{
 
 /* ---------- hover ---------- */
 let hovI=null;
-/* the shape under a pointer: the SVG target for SVG layers, the canvas hit-test for precincts */
-function itemAt(t,p){
-  if(S.layer==='precinct')return pickPrecinct(p[0],p[1]);
-  const o=L[S.layer];return t&&t.dataset&&t.dataset.i!==undefined&&t.parentNode===o.g?o.items[+t.dataset.i]:null;
-}
+/* the shape under a pointer: the canvas hit-test */
+function itemAt(t,p){return hitTest(S.layer,p[0],p[1]);}
+/* the hovered shape brightens as it did in SVG (a district's fill up by .2, a county
+   lifted to --panel-2), drawn in the canvas under the borders and county lines: one
+   redraw when the hovered shape changes. Precincts have no hover fill. */
+function reHover(){const P=PL[S.layer];if(P&&P.cam&&S.layer!=='precinct'){renderCrisp(S.layer);blit();}}
 function hover(ev){
   const it=itemAt(ev.target,pt(ev));
   svg.style.cursor=it?'pointer':'';
   if(!it){hoverOff();return;}
-  if(it!==hovI){hovI=it;$('hov').setAttribute('d',it.d);$('hov').setAttribute('transform','scale('+H.q+')');
+  if(it!==hovI){hovI=it;reHover();$('hov').setAttribute('d',it.d);$('hov').setAttribute('transform','scale('+H.q+')');
     tip.innerHTML='<b></b><div class="t2"></div>';tip.firstChild.textContent=it.label;tip.lastChild.textContent=subline(it);
     const h=heatTip(it);if(h){const e=document.createElement('div');e.className='t3';e.textContent=h;tip.appendChild(e);}}
   tip.style.display='block';
   const x=Math.min(ev.clientX+14,innerWidth-tip.offsetWidth-8),y=Math.min(ev.clientY+16,innerHeight-tip.offsetHeight-8);
   tip.style.left=x+'px';tip.style.top=y+'px';
 }
-function hoverOff(){hovI=null;tip.style.display='none';$('hov').setAttribute('d','');}
+/* during a drag the next settle redraw clears the hover fill: no redraw mid-gesture */
+function hoverOff(){const had=hovI;hovI=null;tip.style.display='none';$('hov').setAttribute('d','');
+  if(had&&!(down&&down.moved))reHover();}
 function subline(it){
   const x=it.x||{},parts=[];
   if(it.layer==='precinct'){if(x.county&&x.county.length)parts.push(L.county?nameOf('county',x.county[0]):'');}
@@ -785,11 +838,9 @@ function heatCls(layer){if(!HEAT)return null;if(HEAT.cls[layer])return HEAT.cls[
     const k=m<br[0]?1:m<br[1]?2:m<br[2]?3:m<br[3]?4:5;cl[i]=k===5&&v<mv?4:k;}
   HEAT.br[layer]=br?{br,mv}:null;return HEAT.cls[layer]=cl;}
 function heat(t){
-  if(HEAT)for(const k in L)if(L[k].g)for(const p of L[k].g.children){p.style.fill='';p.style.stroke='';}
-  HEAT=t?{t,cls:{},br:{}}:null;document.body.classList.toggle('heaton',!!HEAT);heatApply();}
+  HEAT=t?{t,cls:{},br:{}}:null;document.body.classList.toggle('heaton',!!HEAT);hoverOff();heatApply();}
 function heatApply(painted){const key=S.layer,hb=$('heat');
-  if(key==='precinct'){if(!painted)repaint();}
-  else if(HEAT){const o=build(key),cl=heatCls(key);for(const p of o.g.children){const c=cl[+p.dataset.i];p.style.fill=c<0?NOFIG:GOLD[c];p.style.stroke=c===5?EDGE:'';}}
+  if(!painted)repaint();
   if(!HEAT){hb.hidden=true;hb.textContent='';return;}
   const cls=heatCls(key),t=HEAT.t,b=HEAT.br[key],den=libDen(t);hb.textContent='';
   hb.dataset.top=cls.reduce((n,c)=>n+(c===5),0);   /* how many are outlined as the top 5%: read by the smoke test */
@@ -871,7 +922,7 @@ function placeLabels(){
     const sx=it.c[0]*S.k+S.tx,sy=it.c[1]*S.k+S.ty,r=[sx-wpx/2,sy-px*.7,sx+wpx/2,sy+px*.7];
     if(taken.some(t=>r[0]<t[2]&&r[2]>t[0]&&r[1]<t[3]&&r[3]>t[1]))continue;taken.push(r);
     const t=el('text',{x:it.c[0],y:it.c[1],class:dist?'lbl n':'lbl'});t._px=px;t._hw=hw;t.textContent=txt;out.push(t);}
-  const f=document.createDocumentFragment();out.forEach(t=>f.appendChild(t));labG.appendChild(f);sizeLabels();
+  const f=document.createDocumentFragment();out.forEach(t=>f.appendChild(t));labG.appendChild(f);sizeLabels(true);
 }
 
 /* ---------- search across every layer ---------- */
@@ -926,10 +977,9 @@ addEventListener('hashchange',readHash);
 function warm(){
   const idle=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>10,didTimeout:false}),60));
   const jobs=[];
-  for(const l of H.layers){if(l.key==='precinct')jobs.push(()=>load('precinct'),()=>prepCanvas(),
-      ()=>{if(!PC.cam){sizeCanvas();renderCrisp();}},()=>L.precinct.items.forEach(ringsOf));
-    else jobs.push(()=>build(l.key));}
-  if(META.county)jobs.push(()=>ctxLines());
+  for(const l of H.layers){if(l.key==='precinct')jobs.push(()=>load('precinct'),()=>prep('precinct'),
+      ()=>{if(!PL.precinct.cam){sizeCanvas();renderCrisp('precinct');}},()=>L.precinct.items.forEach(ringsOf));
+    else jobs.push(()=>prep(l.key),()=>L[l.key].items.forEach(ringsOf));}
   jobs.push(()=>{if(!index)buildIndex();});
   const run=dl=>{do{jobs.shift()();}while(jobs.length&&dl.timeRemaining()>6);if(jobs.length)idle(run,{timeout:1500});};
   idle(run,{timeout:1500});
