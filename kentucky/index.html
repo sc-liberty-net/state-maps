@@ -107,7 +107,7 @@ body.sheet #tools{right:352px}   /* a tall inspector reaches the bottom: the too
   border-radius:10px;cursor:pointer;box-shadow:var(--shadow);transition:background-color .15s ease-out}
 .btn:hover{background:var(--panel-2)}
 .btn:active{transform:translateY(1px)}
-.btn:focus-visible,#pclose:focus-visible,.xchip:focus-visible,#srcbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn:focus-visible,#pclose:focus-visible,.xchip:focus-visible,#srcbtn:focus-visible,#candbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .btn[data-mode="light"] .ic path{fill:none}
 
 #tip{position:fixed;pointer-events:none;z-index:6;background:var(--panel);border:1px solid var(--rule);border-radius:8px;
@@ -174,8 +174,12 @@ body.sheet #tools{right:352px}   /* a tall inspector reaches the bottom: the too
 .ldet .chips{margin-top:4px}
 .ldet .xchip{background:#fff;border-color:color-mix(in srgb,var(--lib-edge) 50%,transparent);color:var(--lib-ink)}
 .libhint{margin:8px 0 0;font-size:11.5px;color:var(--lib-ink-2)}
-#heat{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;padding:10px 12px 10px 14px;font-size:12.5px;
-  border-left:4px solid var(--lib-edge);max-width:min(560px,calc(100% - 32px))}
+/* the key and the hint centre on the open map: right of the side column (--padl, set by measure()),
+   left of the zoom buttons, or of the inspector and its stepped-aside buttons when it is open (--padr) */
+:root{--padr:72px}
+body.sheet{--padr:404px}
+#heat{position:fixed;left:calc(var(--padl,0px) + (100% - var(--padl,0px) - var(--padr)) / 2);bottom:16px;transform:translateX(-50%);z-index:3;padding:10px 12px 10px 14px;font-size:12.5px;
+  border-left:4px solid var(--lib-edge);max-width:min(560px,calc(100% - var(--padl,0px) - var(--padr) - 24px))}
 #heat[hidden]{display:none}
 #heat .ht{font-weight:600;margin-right:30px}
 #heat .hs{color:var(--ink-2);font-size:12px;margin:1px 30px 6px 0}
@@ -201,7 +205,32 @@ body.heaton #hint{opacity:0}
 #sources dd{margin:0;color:var(--ink-2)}
 #sources p{color:var(--ink-2);margin:12px 0 0}
 #sources .warn{color:var(--ink)}
-#hint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;color:var(--ink-3);font-size:12px;pointer-events:none;transition:opacity .4s}
+/* Libertarian candidates (Ethan, 4 Dec 2026): every candidate in one list, bottom left; a name jumps to the
+   contest's district, opens it and shades the map by that candidate's votes */
+#candbtn{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:6px 12px 6px 9px;display:flex;gap:7px;align-items:center;
+  cursor:pointer;color:var(--ink-2);font-size:12.5px;box-shadow:var(--shadow)}
+#candbtn .dot{width:10px;height:10px;border-radius:50%;background:#ffc72c;border:1.5px solid var(--lib-edge)}
+#candbtn[aria-expanded="true"]{color:var(--ink)}
+#cands{position:fixed;left:16px;bottom:60px;width:280px;z-index:4;display:none;flex-direction:column;font-size:13px;
+  border-left:4px solid var(--lib-edge);max-height:var(--candh,46vh)}
+#cands.on{display:flex}
+#candbtn[hidden]{display:none}
+#cands .chd{display:flex;align-items:center;justify-content:space-between;padding:12px 8px 6px 14px}
+#cands h2{font:400 20px/1.1 var(--font-display);margin:0}
+#candx{width:28px;height:28px;border:0;background:none;border-radius:6px;cursor:pointer;color:var(--ink-2);display:grid;place-items:center;flex:none}
+#candx:hover{background:var(--panel-2)}
+#candx:focus-visible,.cand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+#candl{overflow-y:auto;padding:0 6px 8px;overscroll-behavior:contain}
+#candl h3{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:8px 8px 3px}
+#candl ul{list-style:none;margin:0;padding:0}
+.cand{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;padding:6px 8px;border-radius:6px;cursor:pointer;line-height:1.35}
+.cand:hover{background:var(--panel-2)}
+.cand.on{background:var(--lib-bg);color:var(--lib-ink);box-shadow:inset 0 0 0 1.5px var(--lib-edge)}
+.cand .cn{font-weight:600}
+.cand .cv{font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:right;white-space:nowrap}
+.cand .co{grid-column:1/-1;color:var(--ink-2);font-size:12px}
+.cand.on .cv,.cand.on .co{color:var(--lib-ink-2)}
+#hint{position:fixed;left:calc(var(--padl,0px) + (100% - var(--padl,0px) - var(--padr)) / 2);bottom:18px;transform:translateX(-50%);z-index:2;color:var(--ink-3);font-size:12px;pointer-events:none;transition:opacity .4s}
 
 @media (max-width:760px){
   #side{left:10px;right:10px;top:10px;width:auto;max-height:none}
@@ -224,8 +253,11 @@ body.heaton #hint{opacity:0}
   #tools{right:10px;bottom:calc(14px + env(safe-area-inset-bottom))}
   body.sheet #tools,body.sheet #foot{opacity:0;pointer-events:none}
   body.sheet #tools{right:10px}
-  #foot{left:10px;bottom:calc(14px + env(safe-area-inset-bottom))}
-  #sources{left:10px;bottom:62px}
+  /* --footb lifts the buttons above the shading key when it shows (placeFoot()) */
+  #foot{left:10px;bottom:calc(var(--footb,14px) + env(safe-area-inset-bottom))}
+  #sources,#cands{left:10px;bottom:calc(var(--footb,14px) + 48px + env(safe-area-inset-bottom))}
+  #cands{right:10px;width:auto;max-height:min(var(--candh,50vh),50vh)}
+  body.sheet #cands{display:none}
   #heat{left:10px;right:62px;transform:none;max-width:none;bottom:calc(14px + env(safe-area-inset-bottom))}
   body.sheet #heat{right:10px;bottom:calc(52vh + 8px)}
   #heat{padding:8px 10px 8px 12px;font-size:12px}
@@ -246,8 +278,8 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rule) 45%,transpar
 .lyr{border-radius:0;font-stretch:90%}.lyr-name{font-weight:600;letter-spacing:.01em}
 .lyr::before{border-radius:0;width:12px;height:12px}
 .lyr:has(input:checked)::before{border:3.5px solid var(--accent)}
-#q,.btn,#srcbtn,.xchip{border-radius:2px}
-.btn,#srcbtn{border-color:var(--ink);box-shadow:none}
+#q,.btn,#srcbtn,#candbtn,.xchip{border-radius:2px}
+.btn,#srcbtn,#candbtn{border-color:var(--ink);box-shadow:none}
 #pname{text-transform:uppercase;letter-spacing:.06em;font-weight:800;font-stretch:72%;font-size:26px;line-height:1.05}
 #pfacts dt,#sources dt{text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:600}
 #sources h2{text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-stretch:72%;font-size:18px}
@@ -289,7 +321,9 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rule) 45%,transpar
   <button class="btn" id="zin" aria-label="Zoom in" title="Zoom in"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   <button class="btn" id="zout" aria-label="Zoom out" title="Zoom out"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
   <button class="btn" id="zfit" aria-label="Show whole state" title="Show whole state"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
-<div id="foot"><button id="srcbtn" aria-expanded="false" aria-controls="sources"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>Sources</button></div>
+<div id="foot"><button id="candbtn" aria-expanded="false" aria-controls="cands" hidden><span class="dot" aria-hidden="true"></span>Candidates</button><button id="srcbtn" aria-expanded="false" aria-controls="sources"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>Sources</button></div>
+<section id="cands" class="card" aria-labelledby="candh2"><div class="chd"><h2 id="candh2">Libertarian Candidates</h2>
+  <button id="candx" type="button" aria-label="Close candidate list" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="candl"></div></section>
 <section id="sources" class="card" aria-label="Sources"><h2>Sources</h2><dl id="srclist"></dl>
   <p>Boundaries are generalised for display. They are not for legal or election-administration use.</p></section>
 <div id="hint">Drag to pan · scroll to zoom · click a shape for details</div>
@@ -479,6 +513,9 @@ function measure(){const r=svg.getBoundingClientRect();S.vw=r.width;S.vh=r.heigh
   const side=$('side').getBoundingClientRect(),narrow=S.vw<=760;
   /* fit inside the area not covered by the side card */
   S.pad=narrow?{l:12,r:12,t:side.bottom+8,b:70}:{l:side.right+16,r:72,t:24,b:24};
+  const ds=document.documentElement.style;ds.setProperty('--padl',narrow?'0px':S.pad.l+'px');
+  /* the candidate list fills the space under the side card (desktop) or between it and the buttons (phone) */
+  ds.setProperty('--candh',Math.max(160,S.vh-side.bottom-(narrow?70+footB():76))+'px');
   const aw=S.vw-S.pad.l-S.pad.r,ah=S.vh-S.pad.t-S.pad.b,hb=H.home;
   S.fullK=Math.min(aw/H.w,ah/H.h);                                   /* whole canvas */
   S.fitK=Math.min(aw/(hb[2]-hb[0]),ah/(hb[3]-hb[1]));}               /* home view */
@@ -497,8 +534,10 @@ function fitBox(b,anim){
   const w=b[2]-b[0],h=b[3]-b[1];
   if(!(isFinite(w)&&isFinite(h))||w<0||h<0)return;      /* Zerobox */
   ZA=null;
-  const aw=S.vw-S.pad.l-S.pad.r-(panel.classList.contains('on')&&S.vw>760?336:0),
-        ah=S.vh-S.pad.t-S.pad.b-(S.vw<=760&&panel.classList.contains('on')?S.vh*.5:0);
+  /* frame inside what the inspector, the bottom sheet and the shading key leave uncovered */
+  const narrow=S.vw<=760,sh=panel.classList.contains('on'),hk=$('heat'),kh=hk.hidden?0:hk.offsetHeight;
+  const bot=narrow?(sh?S.vh*.5+S.pad.b+(kh?kh+8:0):kh?Math.max(S.pad.b,kh+70):S.pad.b):kh?Math.max(S.pad.b,kh+28):S.pad.b;
+  const aw=S.vw-S.pad.l-S.pad.r-(sh&&!narrow?336:0),ah=Math.max(60,S.vh-S.pad.t-bot);
   const k=Math.max(KMIN(),Math.min(KMAX(),Math.min(aw/Math.max(w,1)/1.25,ah/Math.max(h,1)/1.25)));
   const tx=S.pad.l+aw/2-k*(b[0]+w/2),ty=S.pad.t+ah/2-k*(b[1]+h/2);
   if(anim===false||matchMedia('(prefers-reduced-motion:reduce)').matches){S.k=k;S.tx=tx;S.ty=ty;setCam();return;}
@@ -615,8 +654,9 @@ function repKey(s){s=String(s).trim();if(/^(0|00|al|at[- ]large)$/i.test(s))retu
 function sqmi(m2){const v=m2/2589988.11;return v<10?v.toFixed(1):Math.round(v).toLocaleString();}
 
 /* ---------- selection + inspector ---------- */
-function select(it,frame){
-  if(it.layer!==S.layer)setLayer(it.layer,true);
+/* stay: keep the layer on show (a district opened over its shaded precincts) */
+function select(it,frame,stay){
+  if(it.layer!==S.layer&&!stay)setLayer(it.layer,true);
   S.sel=it;const tr='scale('+H.q+')';
   for(const id of['sel','selU']){$(id).setAttribute('d',it.d);$(id).setAttribute('transform',tr);}
   $('pname').textContent=it.label;
@@ -781,7 +821,7 @@ function libRow(B,it,s,t,node){
   if(typeof node==='string'){dt.textContent=t.label;dd.textContent=node;return;}
   const on=!!HEAT&&HEAT.t.key===t.key,b=document.createElement('button');
   b.type='button';b.className='lbtn';b.dataset.key=t.key;b.textContent=t.label;b.setAttribute('aria-expanded',String(on));
-  b.onclick=()=>{const y=panel.scrollTop;heat(on?null:t);select(it,false);panel.scrollTop=y;
+  b.onclick=()=>{const y=panel.scrollTop;heat(on?null:t);select(it,false,true);panel.scrollTop=y;
     const nb=panel.querySelector('.lbtn[data-key="'+t.key+'"]');if(nb)nb.focus({preventScroll:true});};
   dt.append(b);dd.append(node);if(on){g.classList.add('on');dd.append(libDetail(it,s,t));}
   /* a county's own figure is exact; elsewhere a mostly-estimated figure is headlined "About" */
@@ -838,10 +878,10 @@ function heatCls(layer){if(!HEAT)return null;if(HEAT.cls[layer])return HEAT.cls[
     const k=m<br[0]?1:m<br[1]?2:m<br[2]?3:m<br[3]?4:5;cl[i]=k===5&&v<mv?4:k;}
   HEAT.br[layer]=br?{br,mv}:null;return HEAT.cls[layer]=cl;}
 function heat(t){
-  HEAT=t?{t,cls:{},br:{}}:null;document.body.classList.toggle('heaton',!!HEAT);hoverOff();heatApply();}
+  HEAT=t?{t,cls:{},br:{}}:null;document.body.classList.toggle('heaton',!!HEAT);hoverOff();heatApply();candMark();}
 function heatApply(painted){const key=S.layer,hb=$('heat');
   if(!painted)repaint();
-  if(!HEAT){hb.hidden=true;hb.textContent='';return;}
+  if(!HEAT){hb.hidden=true;hb.textContent='';placeFoot();return;}
   const cls=heatCls(key),t=HEAT.t,b=HEAT.br[key],den=libDen(t);hb.textContent='';
   hb.dataset.top=cls.reduce((n,c)=>n+(c===5),0);   /* how many are outlined as the top 5%: read by the smoke test */
   const h=document.createElement('div');h.className='ht';h.textContent='Shaded by: '+t.label+(t.cand?' ('+t.cand+')':'');
@@ -860,8 +900,11 @@ function heatApply(painted){const key=S.layer,hb=$('heat');
   else sw(0,'No Libertarian votes on this layer');
   sw(-1,t.where?'Not on the ballot':'No figure');
   const x=document.createElement('button');x.id='heatx';x.type='button';x.setAttribute('aria-label','Clear shading');x.title='Clear shading';x.textContent='✕';
-  x.onclick=()=>{heat(null);if(S.sel)select(S.sel,false);};
-  hb.append(h,s,k,x);hb.hidden=false;}
+  x.onclick=()=>{heat(null);if(S.sel)select(S.sel,false,true);};
+  hb.append(h,s,k,x);hb.hidden=false;placeFoot();}
+/* phone: the shading key sits along the bottom, so the Candidates and Sources buttons move up above it */
+function footB(){const hb=$('heat');return S.vw<=760&&HEAT&&!hb.hidden?hb.offsetHeight+22:14;}
+function placeFoot(){document.documentElement.style.setProperty('--footb',footB()+'px');measure();}
 function heatTip(it){if(!HEAT)return '';const c=heatCls(it.layer);if(!c||c[it.i]<0)return '';
   const r=libRank(it.layer,HEAT.t).find(r=>r[2]===it.i);if(!r)return '';
   return (HEAT.t.cand||'Libertarian')+': '+libFmt(HEAT.t,r[0])+(libDen(HEAT.t)?' ('+Math.round(r[1]).toLocaleString()+' votes)':' votes');}
@@ -925,11 +968,57 @@ function placeLabels(){
   const f=document.createDocumentFragment();out.forEach(t=>f.appendChild(t));labG.appendChild(f);sizeLabels(true);
 }
 
-/* ---------- search across every layer ---------- */
+/* ---------- Libertarian candidates (Ethan, 4 Dec 2026) ----------
+   Every candidate contest ("lib" tally) in one list, newest year first, in the config's order. A name
+   jumps to the contest: a district or county contest opens that district over its precincts, shaded
+   by the candidate's share; a statewide one shades every precinct. Open at start on a desktop, closed on a phone. */
+const CANDS=((stats()&&stats().src.tallies)||[]).filter(t=>t.kind==='lib'&&t.cand);
+/* the shape a contest belongs to, if the map draws its layer */
+function candTarget(t){for(const [L,id] of Object.entries(t.where||{}))if(META[L]){const it=load(L).byId.get(id);if(it)return it;}return null;}
+function candOffice(t){return t.label.replace(/^\d{4} /,'').replace(/, Libertarian$/,'')+(t.listed?' · listed as '+t.listed:'');}
+/* the contest's own votes and share: its district's (or county's) figure, else the sum over every county */
+function candVotes(t){const it=candTarget(t),f=stats().f,T=f.indexOf(t.key+'t'),N=f.indexOf(t.key+'n');
+  const rows=it?[stats().L[it.layer]&&stats().L[it.layer][it.i]]:(stats().L.county||stats().L[H.layers[0].key]||[]);
+  let v=0,n=0;for(const r of rows){if(!r)continue;v+=r[T]||0;n+=r[N]||0;}return {v:Math.round(v),n};}
+/* shaded by precinct where the precincts have figures of their own, else on the contest's own layer (or counties):
+   Tennessee's precinct votes are all estimated from county-wide totals, so its precincts would stay grey */
+function candLayer(t,it){if(META.precinct&&stats().L.precinct&&libRank('precinct',t).length)return 'precinct';
+  return it?it.layer:META.county?'county':S.layer;}
+function jumpCand(t){
+  const it=candTarget(t),key=candLayer(t,it);
+  HEAT={t,cls:{},br:{}};document.body.classList.add('heaton');hoverOff();
+  if(S.layer!==key)setLayer(key,true);else heatApply();
+  if(it)select(it,true,true);else{closePanel(true);fitAll();writeHash();}
+  candMark();if(S.vw<=760)toggleCands(false);}
+function candMark(){for(const b of document.querySelectorAll('.cand')){const on=!!HEAT&&HEAT.t.key===b.dataset.key;
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}}
+function toggleCands(on){$('cands').classList.toggle('on',on);$('candbtn').setAttribute('aria-expanded',String(on));
+  if(on)toggleSources(false);}
+if(CANDS.length){
+  const cl=$('candl'),yrs=new Map();
+  for(const t of CANDS){const y=/^\d{4}/.test(t.label)?t.label.slice(0,4):'';if(!yrs.has(y))yrs.set(y,[]);yrs.get(y).push(t);}
+  for(const y of [...yrs.keys()].sort().reverse()){
+    if(y){const h=document.createElement('h3');h.textContent=y;cl.append(h);}
+    const ul=document.createElement('ul');
+    for(const t of yrs.get(y)){const li=document.createElement('li'),b=document.createElement('button');
+      b.type='button';b.className='cand';b.dataset.key=t.key;b.setAttribute('aria-pressed','false');
+      const {v,n}=candVotes(t),sp=(c,x)=>{const s=document.createElement('span');s.className=c;s.textContent=x;b.append(s);};
+      sp('cn',t.cand);sp('cv',v.toLocaleString()+(n>0?' · '+pct(v/n,1):''));sp('co',candOffice(t));
+      b.title=t.cand+', '+t.label.replace(/, Libertarian$/,'')+': '+v.toLocaleString()+' votes';
+      b.onclick=()=>jumpCand(t);li.append(b);ul.append(li);}
+    cl.append(ul);}
+  $('candbtn').hidden=false;
+  $('candbtn').onclick=()=>toggleCands(!$('cands').classList.contains('on'));
+  $('candx').onclick=()=>{toggleCands(false);$('candbtn').focus();};
+  $('q').placeholder='Find a place or candidate';
+  toggleCands(innerWidth>760);}
+
+/* ---------- search across every layer, and the candidates ---------- */
 const q=$('q'),res=$('results');let hits=[],cur=-1,index=null;
 function buildIndex(){index=[];for(const l of H.layers){const o=load(l.key);
   for(const it of o.items){const extra=DIST[l.key]?[l.tab+' '+num(it.short),abbr(l.key)+' '+num(it.short),abbr(l.key)+num(it.short)]:[];
-    index.push([norm([it.label,it.short,...extra].join(' | ')),it]);}}}
+    index.push([norm([it.label,it.short,...extra].join(' | ')),it]);}}
+  for(const t of CANDS)index.push([norm([t.cand,t.label,'Libertarian candidate'].join(' | ')),{cand:t,label:t.cand}]);}
 function abbr(k){return{cd:'CD',sldu:'SD',sldl:'HD'}[k]||'';}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
 function search(){
@@ -938,19 +1027,23 @@ function search(){
   const terms=v.split(/\s+/),sc=[];
   for(const[s,it]of index){if(!terms.every(t=>s.includes(t)))continue;
     let score=s.startsWith(v)?0:(s.includes(' '+terms[0])||s.startsWith(terms[0]))?1:2;
-    score+=it.layer==='precinct'?.5:0;sc.push([score,it]);if(sc.length>4000)break;}
-  sc.sort((a,b)=>a[0]-b[0]||cmp(a[1].label,b[1].label));hits=sc.slice(0,40).map(s=>s[1]);cur=hits.length?0:-1;
+    /* a candidate found by name comes first; one found by office ("house 23") after the place itself */
+    score+=it.layer==='precinct'?.5:it.cand?(norm(it.cand.cand).includes(terms[0])?-1:.25):0;sc.push([score,it]);if(sc.length>4000)break;}
+  /* the same person in two years: the newer contest first */
+  sc.sort((a,b)=>a[0]-b[0]||(a[1].cand&&b[1].cand?b[1].cand.label.localeCompare(a[1].cand.label):0)||cmp(a[1].label,b[1].label));hits=sc.slice(0,40).map(s=>s[1]);cur=hits.length?0:-1;
   res.textContent='';
   if(!hits.length){const li=document.createElement('li');li.className='empty';li.textContent='No match. Try a county name, “HD 12” or “CD 5”.';res.appendChild(li);}
   hits.forEach((it,i)=>{const li=document.createElement('li');li.setAttribute('role','option');li.id='r'+i;
     const a=document.createElement('span');a.textContent=it.label;const k=document.createElement('span');k.className='k';
-    k.textContent=it.layer==='precinct'&&it.x&&it.x.county?nameOf('county',it.x.county[0]):META[it.layer].tab;
+    k.textContent=it.cand?it.cand.label.slice(0,4)+' '+candOffice(it.cand):
+      it.layer==='precinct'&&it.x&&it.x.county?nameOf('county',it.x.county[0]):META[it.layer].tab;
     li.append(a,k);li.onpointerdown=e=>{e.preventDefault();pick(i);};res.appendChild(li);});
   res.classList.add('on');q.setAttribute('aria-expanded','true');mark();
 }
 function mark(){[...res.children].forEach((li,i)=>li.setAttribute('aria-selected',String(i===cur)));
   if(cur>=0){q.setAttribute('aria-activedescendant','r'+cur);res.children[cur].scrollIntoView({block:'nearest'});}else q.removeAttribute('aria-activedescendant');}
-function pick(i){const it=hits[i];if(!it)return;res.classList.remove('on');q.setAttribute('aria-expanded','false');q.value=it.label;q.blur();select(it,true);}
+function pick(i){const it=hits[i];if(!it)return;res.classList.remove('on');q.setAttribute('aria-expanded','false');q.value=it.label;q.blur();
+  if(it.cand)jumpCand(it.cand);else select(it,true);}
 q.addEventListener('input',search);
 q.addEventListener('focus',()=>{if(q.value)search();});
 q.addEventListener('blur',()=>setTimeout(()=>{res.classList.remove('on');q.setAttribute('aria-expanded','false');},120));
@@ -967,10 +1060,12 @@ for(const l of H.layers){const dt=document.createElement('dt'),dd=document.creat
 function toggleSources(on){$('sources').classList.toggle('on',on);$('srcbtn').setAttribute('aria-expanded',String(on));}
 $('srcbtn').onclick=()=>toggleSources(!$('sources').classList.contains('on'));
 let hinted=false;function hint(){if(!hinted){hinted=true;$('hint').style.opacity=0;}}
-function writeHash(){const h='#'+S.layer+(S.sel?'/'+encodeURIComponent(S.sel.id):'');
+/* a shape opened over another layer (a district over its precincts) is written layer:id, e.g. #precinct/sldl:45023 */
+function writeHash(){const h='#'+S.layer+(S.sel?'/'+(S.sel.layer!==S.layer?S.sel.layer+':':'')+encodeURIComponent(S.sel.id):'');
   if(location.hash!==h)history.replaceState(null,'',h);}
 function readHash(){const m=decodeURIComponent(location.hash.slice(1)).split('/'),key=META[m[0]]?m[0]:(META.cd?'cd':H.layers[0].key);
-  setLayer(key);if(m[1]){const it=load(key).byId.get(m.slice(1).join('/'));if(it)select(it,true);}}
+  setLayer(key);if(m[1]){const id=m.slice(1).join('/'),x=/^(\w+):(.+)$/.exec(id);
+    const it=load(key).byId.get(id)||(x&&META[x[1]]&&x[1]!==key?load(x[1]).byId.get(x[2]):null);if(it)select(it,true,true);}}
 addEventListener('hashchange',readHash);
 
 /* ---------- O3: prepare every layer in idle time, so the first switch is instant ---------- */
