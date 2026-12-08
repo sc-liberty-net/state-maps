@@ -161,7 +161,7 @@ body.sheet #tools{right:352px}   /* a tall inspector reaches the bottom: the too
 .libl{margin:10px 0 0;display:grid;gap:2px}
 .lr{position:relative;border-radius:5px;padding:6px 8px;margin:0 -6px}
 .lr:hover{background:var(--lib-bg-2)}
-.lr.on{background:#fff8e2;box-shadow:inset 0 0 0 1.5px var(--lib-edge)}
+.lr.on{background:var(--lib-on,#fff8e2);box-shadow:inset 0 0 0 1.5px var(--lib-edge)}
 .lr dt{margin:0}.lr dd{margin:1px 0 0}
 .lbtn{all:unset;cursor:pointer;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--lib-ink-2)}
 .lbtn::after{content:"";position:absolute;inset:0;border-radius:5px}
@@ -174,6 +174,16 @@ body.sheet #tools{right:352px}   /* a tall inspector reaches the bottom: the too
 .ldet .chips{margin-top:4px}
 .ldet .xchip{background:#fff;border-color:color-mix(in srgb,var(--lib-edge) 50%,transparent);color:var(--lib-ink)}
 .libhint{margin:8px 0 0;font-size:11.5px;color:var(--lib-ink-2)}
+/* another party's candidates (Ethan, 7 Dec 2026): the same block in that party's colour, the same in every skin */
+.libbox.rep{--lib-bg:#f6cfc9;--lib-bg-2:#fbe3df;--lib-edge:#b8322a;--lib-ink-2:#5a3632;--lib-on:#fff3f1}
+.libbox.dem{--lib-bg:#cfdcf2;--lib-bg-2:#e3ebf8;--lib-edge:#2f62a8;--lib-ink-2:#33435c;--lib-on:#f2f6fd}
+/* turnout under a candidate line (Ethan, 7 Dec 2026): of the registered voters, the candidate's votes,
+   the other ballots cast, and (the bar's ground) those who did not vote */
+.tbar{display:flex;height:8px;border-radius:2px;overflow:hidden;margin:7px 0 4px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.tbar .c{background:#ffc72c;box-shadow:inset 0 0 0 1px #b8860b}.tbar.rep .c{background:#b8322a;box-shadow:none}.tbar.dem .c{background:#2f62a8;box-shadow:none}
+.tbar .o{background:color-mix(in srgb,var(--ink) 40%,transparent)}
+.libbox .tbar{background:rgba(255,255,255,.75)}
+.turn>div{font-weight:600}
 /* the key and the hint centre on the open map: right of the side column (--padl, set by measure()),
    left of the zoom buttons, or of the inspector and its stepped-aside buttons when it is open (--padr) */
 :root{--padr:72px}
@@ -181,6 +191,7 @@ body.sheet{--padr:404px}
 #heat{position:fixed;left:calc(var(--padl,0px) + (100% - var(--padl,0px) - var(--padr)) / 2);bottom:16px;transform:translateX(-50%);z-index:3;padding:10px 12px 10px 14px;font-size:12.5px;
   border-left:4px solid var(--lib-edge);max-width:min(560px,calc(100% - var(--padl,0px) - var(--padr) - 24px))}
 #heat[hidden]{display:none}
+#heat.rep{border-left-color:#b8322a}
 #heat .ht{font-weight:600;margin-right:30px}
 #heat .hs{color:var(--ink-2);font-size:12px;margin:1px 30px 6px 0}
 #heat .hk{display:flex;flex-wrap:wrap;gap:4px 10px}
@@ -222,6 +233,35 @@ body.heaton #hint{opacity:0}
 #candx:focus-visible,.cand:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 #candl{overflow-y:auto;padding:0 6px 8px;overscroll-behavior:contain}
 #candl h3{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);margin:8px 8px 3px}
+/* each year folds (Ethan, 7 Dec 2026) */
+#candl details{margin:1px 0}
+#candl details[hidden]{display:none}
+#candl summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-3);padding:7px 8px;border-radius:6px}
+#candl summary::-webkit-details-marker{display:none}
+#candl summary::before{content:"›";font-size:15px;line-height:1;transition:transform .15s;display:inline-block;width:8px}
+#candl details[open]>summary::before{transform:rotate(90deg)}
+#candl summary:hover{background:var(--panel-2)}
+#candl summary .n{margin-left:auto;letter-spacing:0;font-weight:600}
+#candl summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+#candl li[hidden]{display:none}
+/* one party at a time (Ethan, 7 Dec 2026): radio chips over the list; a party with no candidates is greyed */
+.pchips{display:flex;flex-wrap:wrap;gap:5px;padding:0 10px 6px 14px;margin:0;border:0;min-width:0}
+.pchips[hidden]{display:none}
+.pchips .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0}
+.pchip{position:relative;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--rule);border-radius:999px;padding:2px 9px 2px 7px;
+  font-size:11.5px;cursor:pointer;color:var(--ink-2);background:var(--land);line-height:1.4}
+#cands:has(#pchips:not([hidden])){width:306px}
+.pchip input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.pchip i{width:9px;height:9px;border-radius:50%;flex:none}
+.pchip.l i{background:#ffc72c;box-shadow:inset 0 0 0 1px #b8860b}.pchip.r i{background:#b8322a}.pchip.d i{background:#2f62a8}
+.pchip:has(input:checked){font-weight:600}
+.pchip.l:has(input:checked){background:var(--lib-bg);border-color:var(--lib-edge);color:var(--lib-ink)}
+.pchip.r:has(input:checked){background:#f6cfc9;border-color:#b8322a;color:#8e1f17}
+.pchip.d:has(input:checked){background:#cfdcf2;border-color:#2f62a8;color:#1d3c6b}
+.pchip:has(input:disabled){opacity:.45;cursor:not-allowed}
+.pchip:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:1px}
+#cands.rep{border-left-color:#b8322a}#cands.dem{border-left-color:#2f62a8}
 #candl ul{list-style:none;margin:0;padding:0}
 .cand{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;padding:6px 8px;border-radius:6px;cursor:pointer;line-height:1.35}
 .cand:hover{background:var(--panel-2)}
@@ -230,6 +270,11 @@ body.heaton #hint{opacity:0}
 .cand .cv{font-variant-numeric:tabular-nums;color:var(--ink-2);text-align:right;white-space:nowrap}
 .cand .co{grid-column:1/-1;color:var(--ink-2);font-size:12px}
 .cand.on .cv,.cand.on .co{color:var(--lib-ink-2)}
+/* a candidate of another party ("cand" tally, Ethan 7 Dec 2026): name in red, red when chosen, the same in every skin */
+.cand.rep .cn{color:color-mix(in srgb,#c62828 72%,var(--ink))}
+.cand.rep.on{background:#f6cfc9;color:var(--lib-ink);box-shadow:inset 0 0 0 1.5px #b8322a}
+.cand.rep.on .cn{color:#8e1f17}.cand.rep.on .cv,.cand.rep.on .co{color:var(--lib-ink-2)}
+.vote.rep>div:first-child{color:color-mix(in srgb,#c62828 72%,var(--ink));font-weight:600}
 #hint{position:fixed;left:calc(var(--padl,0px) + (100% - var(--padl,0px) - var(--padr)) / 2);bottom:18px;transform:translateX(-50%);z-index:2;color:var(--ink-3);font-size:12px;pointer-events:none;transition:opacity .4s}
 
 @media (max-width:760px){
@@ -256,7 +301,7 @@ body.heaton #hint{opacity:0}
   /* --footb lifts the buttons above the shading key when it shows (placeFoot()) */
   #foot{left:10px;bottom:calc(var(--footb,14px) + env(safe-area-inset-bottom))}
   #sources,#cands{left:10px;bottom:calc(var(--footb,14px) + 48px + env(safe-area-inset-bottom))}
-  #cands{right:10px;width:auto;max-height:min(var(--candh,50vh),50vh)}
+  #cands,#cands:has(#pchips:not([hidden])){right:10px;width:auto;max-height:min(var(--candh,50vh),50vh)}
   body.sheet #cands{display:none}
   #heat{left:10px;right:62px;transform:none;max-width:none;bottom:calc(14px + env(safe-area-inset-bottom))}
   body.sheet #heat{right:10px;bottom:calc(52vh + 8px)}
@@ -323,7 +368,8 @@ body{background-image:linear-gradient(color-mix(in srgb,var(--rule) 45%,transpar
   <button class="btn" id="zfit" aria-label="Show whole state" title="Show whole state"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
 <div id="foot"><button id="candbtn" aria-expanded="false" aria-controls="cands" hidden><span class="dot" aria-hidden="true"></span>Candidates</button><button id="srcbtn" aria-expanded="false" aria-controls="sources"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg>Sources</button></div>
 <section id="cands" class="card" aria-labelledby="candh2"><div class="chd"><h2 id="candh2">Libertarian Candidates</h2>
-  <button id="candx" type="button" aria-label="Close candidate list" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="candl"></div></section>
+  <button id="candx" type="button" aria-label="Close candidate list" title="Close"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <fieldset id="pchips" class="pchips" hidden><legend class="sr">Party</legend></fieldset><div id="candl"></div></section>
 <section id="sources" class="card" aria-label="Sources"><h2>Sources</h2><dl id="srclist"></dl>
   <p>Boundaries are generalised for display. They are not for legal or election-administration use.</p></section>
 <div id="hint">Drag to pan · scroll to zoom · click a shape for details</div>
@@ -443,12 +489,12 @@ function renderCrisp(key){
   const vx0=(-mx/d-S.tx)/S.k,vy0=(-my/d-S.ty)/S.k,vx1=((sn.width-mx)/d-S.tx)/S.k,vy1=((sn.height-my)/d-S.ty)/S.k;
   const vis=b=>!(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1),shape=it=>it._p||(it._p=new Path2D(it.d));
   const borders=(g,col,w)=>{if(!w||col==='none')return;g.strokeStyle=col;g.lineWidth=lw(w);for(const t of P.tiles)if(vis(t.bb))g.stroke(t.p);};
-  let nh=0;const top=[],cl=HEAT?heatCls(key):null,hv=hovI&&hovI.layer===key?hovI:null;
+  let nh=0;const top=[],cl=HEAT?heatCls(key):null,hv=hovI&&hovI.layer===key?hovI:null,HP=hpal();
   /* fills: each shape's own colour, or its Libertarian shading; the top 5% are outlined last */
   const fills=(g,base)=>{if(!base&&!cl)return;for(const it of o.items){if(!vis(it.bbox))continue;let f=base?base(it):null;
-    if(cl){const k=cl[it.i];f=k<0?NOFIG:GOLD[k];if(k>=0)nh++;if(k===5)top.push(shape(it));}
+    if(cl){const k=cl[it.i];f=k<0?NOFIG:HP.c[k];if(k>=0)nh++;if(k===5)top.push(shape(it));}
     if(f){g.fillStyle=f;g.fill(shape(it),'evenodd');}}};
-  const edge=(g,w)=>{if(top.length){g.strokeStyle=EDGE;g.lineWidth=lw(w);for(const p of top)g.stroke(p);}};
+  const edge=(g,w)=>{if(top.length){g.strokeStyle=HP.e;g.lineWidth=lw(w);for(const p of top)g.stroke(p);}};
   if(key==='precinct'){
     fills(c,null);
     borders(c,y.hair,.7);
@@ -466,7 +512,7 @@ function renderCrisp(key){
       g.setTransform(s,0,0,s,ox,oy);g.lineJoin='round';g.lineCap='round';}
     g.globalAlpha=y.dOp;fills(g,it=>it.col!=null?y.c(it.col):null);
     if(hv&&vis(hv.bbox)){   /* hovered: its own fill again, so the two together reach fill-opacity + .2 */
-      const f=cl?(cl[hv.i]<0?NOFIG:GOLD[cl[hv.i]]):hv.col!=null?y.c(hv.col):null;
+      const f=cl?(cl[hv.i]<0?NOFIG:HP.c[cl[hv.i]]):hv.col!=null?y.c(hv.col):null;
       if(f){g.globalAlpha=Math.min(1,.2/Math.max(.01,1-y.dOp));g.fillStyle=f;g.fill(shape(hv),'evenodd');}}
     g.globalAlpha=1;
     borders(g,y.dStroke,y.dW);edge(g,y.dW);
@@ -770,29 +816,46 @@ function addStats(it,add){const s=statRow(it);if(!s)return false;
     add('Median age',s.age==null?'Too few people to estimate':(s.age/10).toFixed(1));}
   const cids=it.layer==='county'?[it.id]:((it.x&&it.x.county)||[]).map(j=>load('county').items[j].id);
   /* the Libertarian lines go into one gold block, placed where the first of them would be */
-  let B=null;const lib=t=>H.libpanel&&(t.kind==='lib'||t.kind==='count');
-  const put=(t,node)=>{if(!lib(t)){add(t.label,node,true);return;}
-    if(!B){B=libBox();add('Libertarian',B.w,true);dl.lastChild.previousSibling.className='wide sr';}
-    libRow(B,it,s,t,node);};
+  /* another party's candidates ("cand") go into a block of their own, in that party's colour (Ethan, 7 Dec 2026) */
+  const BX={},lib=t=>H.libpanel&&(t.kind==='lib'||t.kind==='count');
+  const put=(t,node)=>{const p=t.kind==='cand'?t.party:lib(t)?'L':null;if(!p){add(t.label,node,true);return;}
+    if(!BX[p]){BX[p]=libBox(p);add(p==='L'?'Libertarian':PARTYN[p]||p,BX[p].w,true);dl.lastChild.previousSibling.className='wide sr';}
+    libRow(BX[p],it,s,t,node);};
   const dl=$('pfacts');
   for(const t of stats().src.tallies||[]){const k=t.key,T=s[k+'t'],x=s[k+'x']||0;
+    if(t.kind==='turnout')continue;   /* an election's turnout is shown under each of its candidates' lines */
     /* counties whose figures are not posted yet: say so rather than show a partial count as whole */
     const miss=cids.filter(c=>t.missing&&t.missing[c]).map(c=>t.missing[c]+' County');
     if(cids.length&&miss.length===cids.length){put(t,'Not yet posted for '+miss.join(', '));continue;}
-    /* one Libertarian candidate in one contest: shown only where that contest was on the ballot */
-    if(t.kind==='lib'&&(!inWhere(it,t.where)||!(s[k+'n']>0)))continue;
+    /* one candidate in one contest (a Libertarian, or another party's "cand"): shown only where that contest was on the ballot */
+    if(isCand(t)&&(!inWhere(it,t.where)||!(s[k+'n']>0)))continue;
     /* a plain count (straight-party votes for one party): zero is a real answer, so always shown */
-    const node=t.kind==='lib'?libNode(T,s[k+'n'],t):t.kind==='count'?countNode(T):T>0?(t.kind==='race'?voteNode(s[k+'r'],s[k+'d'],T,t.cand):regNode(s,t)):
+    const node=isCand(t)?libNode(T,s[k+'n'],t):t.kind==='count'?countNode(T):T>0?(t.kind==='race'?voteNode(s[k+'r'],s[k+'d'],T,t.cand):regNode(s,t)):
       (t.kind==='race'?'No votes placed here':'No registered voters placed here');
     if(typeof node!=='string'){
       if(x>=50&&it.layer!=='county')node.append(note(   /* a county's own total is exact */ (x>=950?'Estimated':'About '+Math.round(x/10)+'% estimated')+' from county-wide totals'));
       if(miss.length)node.append(note('Leaves out '+miss.join(', ')+' (not yet posted)'));
       /* a state that counts some ballots by district (Alaska): a precinct shows its own lines only */
       if(t.dw&&it.layer==='precinct')node.append(note(t.kind==='registration'?'Leaves out voters listed only by district':
-        'This precinct\'s own votes only: absentee, early and other ballots are counted by House district'));}
+        'This precinct\'s own votes only: absentee, early and other ballots are counted by House district'));
+      if(isCand(t)&&t.turnout){const tn=turnNode(it,s,t);if(tn)node.append(tn);}}
     put(t,node);}
-  if(B)libTop(B,it,s);
+  for(const p in BX)libTop(BX[p],it,s);
   return true;}
+/* turnout (Ethan, 7 Dec 2026): of the voters registered on election day, how many cast a ballot, and the
+   candidate's own votes among them; one bar like the President line's */
+function turnNode(it,s,t){const u=(stats().src.tallies||[]).find(u=>u.key===t.turnout);if(!u)return null;
+  const R=s[u.key+'r']||0,Bc=s[u.key+'t']||0,v=s[t.key+'t']||0,w=document.createElement('div');w.className='turn';
+  if(!(R>0)){w.append(note('Turnout: no count of registered voters here for the '+u.label));return w;}
+  const bar=document.createElement('div');bar.className='tbar'+(t.kind==='cand'?(t.party==='D'?' dem':' rep'):'');bar.setAttribute('aria-hidden','true');
+  for(const [x,k] of [[v,'c'],[Bc-v,'o']]){const e=document.createElement('span');e.className=k;e.style.width=(100*Math.max(0,x)/Math.max(R,Bc))+'%';bar.append(e);}
+  const top=document.createElement('div');
+  top.textContent='Turnout '+pct(Bc/R,1)+': '+Math.round(Bc).toLocaleString()+' of '+Math.round(R).toLocaleString()+' registered voted';
+  w.append(bar,top,note(t.cand+' '+Math.round(v).toLocaleString()+(Math.round(v)===1?' vote':' votes')+', '+pct(v/R,1)+' of registered · '+u.label+', '+u.date));
+  /* a county's own figures are exact; elsewhere, registered voters scaled or spread from a county's total, or
+     ballots spread from county-wide lines, are said to be estimates */
+  if(it.layer!=='county'&&((s[u.key+'e']||0)>=.05*R||(s[u.key+'x']||0)>=50))w.append(note('Partly estimated from county-wide figures'));
+  return w;}
 
 /* ---------- Libertarian block (H.libpanel) ----------
    Every Libertarian line in one gold box. Its headline is the most votes any one Libertarian line
@@ -802,19 +865,24 @@ function addStats(it,add){const s=statRow(it);if(!s)return false;
 let HEAT=null;   /* {t, cls:{layer: Int8Array}, br:{layer: breaks}} — the contest the map is shaded by */
 /* white to #FFC72C (Ethan, 1 Dec 2026): zero, four quarter steps, then the top 5% in full #FFC72C, outlined */
 const GOLD=['#ffffff','#fff7df','#ffebb5','#ffe08b','#ffd561','#ffc72c'],EDGE='#b8860b';
+/* another party's candidate ("cand" tally) is shaded white to red instead (Ethan, 7 Dec 2026); never in the gold block */
+const RED=['#ffffff','#f9e0dd','#efb6ae','#e08a7f','#cd5d50','#b8322a'],REDGE='#6e1a14';
+const isCand=t=>t.kind==='lib'||t.kind==='cand';
+function hpal(){return HEAT&&HEAT.t.kind==='cand'?{c:RED,e:REDGE}:{c:GOLD,e:EDGE};}
+const PARTYN={R:'Republican',D:'Democratic'};
 const NOFIG='#dcdcdc';   /* light grey: no figure here (Ethan, 1 Dec 2026) */
 /* a straight-party count has no "cast" of its own: it is measured against the statewide Libertarian contest of its year */
-function libDen(t){if(t.kind==='lib')return {k:t.key+'n',what:'cast'};
+function libDen(t){if(isCand(t))return {k:t.key+'n',what:'cast'};
   const y=t.label.slice(0,4),u=(stats().src.tallies||[]).find(u=>u.kind==='lib'&&!u.where&&u.label.slice(0,4)===y);
   return u?{k:u.key+'n',what:'cast for '+u.label.slice(5).replace(/, Libertarian$/,'')}:null;}
 /* the figure a contest is ranked and shaded by: share of votes cast, or the plain count where there is no total */
 function libM(s,t){const T=s[t.key+'t']||0,d=libDen(t);if(!d)return T;const N=s[d.k]||0;return N>0?T/N:null;}
 const pct=(v,dg)=>{const p=100*v;dg=dg??(p<1?2:p<10?1:0);return (p>0&&p<10**-dg?'<'+(10**-dg).toFixed(dg):p.toFixed(dg))+'%';};
 function libFmt(t,v){return libDen(t)?pct(v):Math.round(v).toLocaleString();}
-function libBox(){const w=document.createElement('div');w.className='libbox';
+function libBox(p){p=p||'L';const w=document.createElement('div');w.className='libbox'+(p==='R'?' rep':p==='D'?' dem':'');w.dataset.party=p;
   const top=document.createElement('div');top.className='libtop';const dl=document.createElement('dl');dl.className='libl';
   const h=document.createElement('p');h.className='libhint';h.textContent='Select a contest to see how this place ranks and shade the map by it.';
-  w.append(top,dl,h);return {w,top,dl,best:null};}
+  w.append(top,dl,h);return {w,top,dl,best:null,p};}
 function libRow(B,it,s,t,node){
   const g=document.createElement('div');g.className='lr';const dt=document.createElement('dt'),dd=document.createElement('dd');
   g.append(dt,dd);B.dl.append(g);
@@ -826,14 +894,16 @@ function libRow(B,it,s,t,node){
   dt.append(b);dd.append(node);if(on){g.classList.add('on');dd.append(libDetail(it,s,t));}
   /* a county's own figure is exact; elsewhere a mostly-estimated figure is headlined "About" */
   const T=Math.round(s[t.key+'t']||0);if(!B.best||T>B.best.T)B.best={T,t,est:it.layer==='county'?0:(s[t.key+'x']||0)};}
-function libTop(B,it,s){const top=B.top;top.textContent='';
-  const k=document.createElement('div');k.className='libk';k.textContent='Libertarian';top.append(k);
-  if(!B.best){top.append(note('No Libertarian votes counted here yet'));return;}
+function libTop(B,it,s){const top=B.top,L=B.p==='L',PN=L?'Libertarian':PARTYN[B.p]||B.p;top.textContent='';
+  const k=document.createElement('div');k.className='libk';k.textContent=PN;top.append(k);
+  if(!B.best){top.append(note('No '+PN+' votes counted here yet'));return;}
   const n=document.createElement('div');n.className='libn';n.textContent=(B.best.est>=50?'About ':'')+B.best.T.toLocaleString();
   const c=document.createElement('div');c.className='libc';
-  c.textContent=B.best.T===0?'No Libertarian votes here':'voted Libertarian here, at least';
-  const nm=B.best.t.cand?B.best.t.cand+', '+B.best.t.label.replace(/, Libertarian$/,''):B.best.t.label;
-  top.append(n,c,note('The most votes any one Libertarian line got here ('+nm+'). Lines are not added together: the same voters appear in several.'));}
+  /* only the candidates listed: a party's whole vote here (its presidential line) is far larger */
+  c.textContent=L?(B.best.T===0?'No Libertarian votes here':'voted Libertarian here, at least'):
+    (B.best.T===0?'No votes here for the '+PN+' candidates listed':'voted for a '+PN+' candidate listed here, at least');
+  const nm=B.best.t.cand?B.best.t.cand+', '+B.best.t.label.replace(/, (Libertarian|Republican|Democratic)$/,''):B.best.t.label;
+  top.append(n,c,note('The most votes any one '+PN+' line got here ('+nm+'). Lines are not added together: the same voters appear in several.'));}
 /* every shape of a layer that has a figure for t, best first; precincts estimated from county-wide totals are left out */
 const RK={};
 function libRank(layer,t){const id=layer+'|'+t.key;if(RK[id])return RK[id];
@@ -882,22 +952,23 @@ function heat(t){
 function heatApply(painted){const key=S.layer,hb=$('heat');
   if(!painted)repaint();
   if(!HEAT){hb.hidden=true;hb.textContent='';placeFoot();return;}
-  const cls=heatCls(key),t=HEAT.t,b=HEAT.br[key],den=libDen(t);hb.textContent='';
+  const cls=heatCls(key),t=HEAT.t,b=HEAT.br[key],den=libDen(t);hb.textContent='';hb.classList.toggle('rep',t.kind==='cand');
   hb.dataset.top=cls.reduce((n,c)=>n+(c===5),0);   /* how many are outlined as the top 5%: read by the smoke test */
   const h=document.createElement('div');h.className='ht';h.textContent='Shaded by: '+t.label+(t.cand?' ('+t.cand+')':'');
   const s=document.createElement('div');s.className='hs';
   s.textContent=(den?'Share of votes '+den.what:'Votes')+', by '+META[key].noun.toLowerCase()+(key==='precinct'?' (precincts estimated from county-wide totals shown grey)':'');
   const k=document.createElement('div');k.className='hk';
-  const sw=(cls,txt)=>{const e=document.createElement('span'),i=document.createElement('i');if(cls<0)i.className='none';else i.style.background=GOLD[cls];if(cls===5)i.style.border='1.5px solid '+EDGE;e.append(i,txt);k.append(e);};
+  const HP=hpal(),vw=t.kind==='cand'?'votes for '+t.cand:'Libertarian votes';
+  const sw=(cls,txt)=>{const e=document.createElement('span'),i=document.createElement('i');if(cls<0)i.className='none';else i.style.background=HP.c[cls];if(cls===5)i.style.border='1.5px solid '+HP.e;e.append(i,txt);k.append(e);};
   /* one precision for the whole key, the least that keeps every break distinct */
   if(b){const B=b.br;let dg=0;while(dg<3&&new Set(B.map(v=>(100*v).toFixed(dg))).size<B.length)dg++;
     const f=v=>den?pct(v,dg):Math.round(v).toLocaleString();
     sw(0,'None');sw(1,'Under '+f(B[0]));sw(2,f(B[0])+'–'+f(B[1]));sw(3,f(B[1])+'–'+f(B[2]));sw(4,f(B[2])+'–'+f(B[3]));
     sw(5,f(B[3])+' or more · top 5%');
-    const nv=b.mv>1?b.mv+' or more Libertarian votes':'Libertarian votes';
+    const nv=b.mv>1?b.mv+' or more '+vw:vw;
     s.textContent+='. Each step holds a quarter of the places with '+nv+'; the top 5% are outlined'
       +(b.mv>1?'. A place with fewer votes is never outlined: it stays in the step below':'')+'.';}
-  else sw(0,'No Libertarian votes on this layer');
+  else sw(0,'No '+vw+' on this layer');
   sw(-1,t.where?'Not on the ballot':'No figure');
   const x=document.createElement('button');x.id='heatx';x.type='button';x.setAttribute('aria-label','Clear shading');x.title='Clear shading';x.textContent='✕';
   x.onclick=()=>{heat(null);if(S.sel)select(S.sel,false,true);};
@@ -915,7 +986,7 @@ function inWhere(it,w){if(!w)return true;
   return true;}
 /* a Libertarian on the ballot under another label (Tennessee's Independents) says so, and how the party backed them */
 const LPREL={nominee:'Libertarian nominee',endorsed:'Libertarian endorsed',claimed:'claimed by the Libertarian Party after the election'};
-function libNode(T,N,t){const w=document.createElement('div');w.className='vote';const n=Math.round(T||0),p=100*n/N;
+function libNode(T,N,t){const w=document.createElement('div');w.className=t.kind==='cand'?'vote rep':'vote';const n=Math.round(T||0),p=100*n/N;
   const top=document.createElement('div');top.textContent=t.cand+' ('+(t.party||'L')+') '+n.toLocaleString()+(n===1?' vote':' votes');
   const u=document.createElement('span');u.className='rt';
   u.textContent=(t.listed?LPREL[t.lp]+', listed as '+t.listed+' · ':'')
@@ -972,7 +1043,7 @@ function placeLabels(){
    Every candidate contest ("lib" tally) in one list, newest year first, in the config's order. A name
    jumps to the contest: a district or county contest opens that district over its precincts, shaded
    by the candidate's share; a statewide one shades every precinct. Open at start on a desktop, closed on a phone. */
-const CANDS=((stats()&&stats().src.tallies)||[]).filter(t=>t.kind==='lib'&&t.cand);
+const CANDS=((stats()&&stats().src.tallies)||[]).filter(t=>isCand(t)&&t.cand);
 /* the shape a contest belongs to, if the map draws its layer */
 function candTarget(t){for(const [L,id] of Object.entries(t.where||{}))if(META[L]){const it=load(L).byId.get(id);if(it)return it;}return null;}
 function candOffice(t){return t.label.replace(/^\d{4} /,'').replace(/, Libertarian$/,'')+(t.listed?' · listed as '+t.listed:'');}
@@ -989,24 +1060,51 @@ function jumpCand(t){
   HEAT={t,cls:{},br:{}};document.body.classList.add('heaton');hoverOff();
   if(S.layer!==key)setLayer(key,true);else heatApply();
   if(it)select(it,true,true);else{closePanel(true);fitAll();writeHash();}
-  candMark();if(S.vw<=760)toggleCands(false);}
+  candShow(t);candMark();if(S.vw<=760)toggleCands(false);}
+/* the party chips (Ethan, 7 Dec 2026): one party's candidates at a time; each year folds */
+const candParty=t=>t.kind==='cand'?t.party:'L';
+function candFilter(p){const multi=!$('pchips').hidden;
+  for(const i of document.querySelectorAll('#pchips input'))i.checked=i.value===p;
+  $('cands').classList.toggle('rep',multi&&p==='R');$('cands').classList.toggle('dem',multi&&p==='D');
+  /* a short list opens every year; a long one only the newest */
+  const all=CANDS.filter(t=>!multi||candParty(t)===p).length;let first=true;
+  for(const d of document.querySelectorAll('#candl details')){let n=0;
+    for(const li of d.querySelectorAll('li')){const on=!multi||li.dataset.party===p;li.hidden=!on;n+=on;}
+    d.hidden=!n;d.querySelector('.n').textContent=n;d.open=!!n&&(all<=6||first);if(n)first=false;}
+  for(const li of document.querySelectorAll('#candl>ul>li'))li.hidden=multi&&li.dataset.party!==p;}   /* lines with no year */
+/* a candidate chosen elsewhere (search, a link) shows in the list: their party, their year open */
+function candShow(t){const b=document.querySelector('.cand[data-key="'+t.key+'"]');if(!b)return;
+  if(!$('pchips').hidden&&b.closest('li').hidden)candFilter(candParty(t));
+  const d=b.closest('details');if(d)d.open=true;}
 function candMark(){for(const b of document.querySelectorAll('.cand')){const on=!!HEAT&&HEAT.t.key===b.dataset.key;
   b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}}
 function toggleCands(on){$('cands').classList.toggle('on',on);$('candbtn').setAttribute('aria-expanded',String(on));
   if(on)toggleSources(false);}
 if(CANDS.length){
+  if(CANDS.some(t=>t.kind==='cand'))$('candh2').textContent='Candidates';   /* not all Libertarian once another party's line is listed */
   const cl=$('candl'),yrs=new Map();
   for(const t of CANDS){const y=/^\d{4}/.test(t.label)?t.label.slice(0,4):'';if(!yrs.has(y))yrs.set(y,[]);yrs.get(y).push(t);}
   for(const y of [...yrs.keys()].sort().reverse()){
-    if(y){const h=document.createElement('h3');h.textContent=y;cl.append(h);}
+    let box=cl;
+    if(y){const d=document.createElement('details'),sm=document.createElement('summary'),n=document.createElement('span');
+      n.className='n';sm.append(y,n);d.append(sm);d.dataset.year=y;cl.append(d);box=d;}
     const ul=document.createElement('ul');
-    for(const t of yrs.get(y)){const li=document.createElement('li'),b=document.createElement('button');
-      b.type='button';b.className='cand';b.dataset.key=t.key;b.setAttribute('aria-pressed','false');
+    for(const t of yrs.get(y)){const li=document.createElement('li'),b=document.createElement('button');li.dataset.party=candParty(t);
+      b.type='button';b.className=t.kind==='cand'?'cand rep':'cand';b.dataset.key=t.key;b.setAttribute('aria-pressed','false');
       const {v,n}=candVotes(t),sp=(c,x)=>{const s=document.createElement('span');s.className=c;s.textContent=x;b.append(s);};
       sp('cn',t.cand);sp('cv',v.toLocaleString()+(n>0?' · '+pct(v/n,1):''));sp('co',candOffice(t));
       b.title=t.cand+', '+t.label.replace(/, Libertarian$/,'')+': '+v.toLocaleString()+' votes';
       b.onclick=()=>jumpCand(t);li.append(b);ul.append(li);}
-    cl.append(ul);}
+    box.append(ul);}
+  /* chips only where more than one party is listed; all three shown, a party with none greyed */
+  if(new Set(CANDS.map(candParty)).size>1){const pc=$('pchips');
+    for(const [p,nm] of [['L','Libertarian'],['R','Republican'],['D','Democrat']]){
+      const n=CANDS.filter(t=>candParty(t)===p).length,lab=document.createElement('label'),i=document.createElement('input'),dot=document.createElement('i');
+      lab.className='pchip '+p.toLowerCase();i.type='radio';i.name='party';i.value=p;i.disabled=!n;
+      if(!n)lab.title='No '+(PARTYN[p]||nm)+' candidates on this map yet';
+      i.onchange=()=>{if(i.checked)candFilter(p);};lab.append(i,dot,nm);pc.append(lab);}
+    pc.hidden=false;}
+  candFilter(CANDS.some(t=>candParty(t)==='L')?'L':candParty(CANDS[0]));
   $('candbtn').hidden=false;
   $('candbtn').onclick=()=>toggleCands(!$('cands').classList.contains('on'));
   $('candx').onclick=()=>{toggleCands(false);$('candbtn').focus();};
@@ -1018,7 +1116,7 @@ const q=$('q'),res=$('results');let hits=[],cur=-1,index=null;
 function buildIndex(){index=[];for(const l of H.layers){const o=load(l.key);
   for(const it of o.items){const extra=DIST[l.key]?[l.tab+' '+num(it.short),abbr(l.key)+' '+num(it.short),abbr(l.key)+num(it.short)]:[];
     index.push([norm([it.label,it.short,...extra].join(' | ')),it]);}}
-  for(const t of CANDS)index.push([norm([t.cand,t.label,'Libertarian candidate'].join(' | ')),{cand:t,label:t.cand}]);}
+  for(const t of CANDS)index.push([norm([t.cand,t.label,(t.kind==='cand'?PARTYN[t.party]||'':'Libertarian')+' candidate'].join(' | ')),{cand:t,label:t.cand}]);}
 function abbr(k){return{cd:'CD',sldu:'SD',sldl:'HD'}[k]||'';}
 function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
 function search(){
