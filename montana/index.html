@@ -489,19 +489,17 @@ function renderCrisp(key){
   const vx0=(-mx/d-S.tx)/S.k,vy0=(-my/d-S.ty)/S.k,vx1=((sn.width-mx)/d-S.tx)/S.k,vy1=((sn.height-my)/d-S.ty)/S.k;
   const vis=b=>!(b[2]<vx0||b[0]>vx1||b[3]<vy0||b[1]>vy1),shape=it=>it._p||(it._p=new Path2D(it.d));
   const borders=(g,col,w)=>{if(!w||col==='none')return;g.strokeStyle=col;g.lineWidth=lw(w);for(const t of P.tiles)if(vis(t.bb))g.stroke(t.p);};
-  let nh=0;const top=[],cl=HEAT?heatCls(key):null,hv=hovI&&hovI.layer===key?hovI:null,HP=hpal();
-  /* fills: each shape's own colour, or its Libertarian shading; the top 5% are outlined last */
+  let nh=0;const cl=HEAT?heatCls(key):null,hv=hovI&&hovI.layer===key?hovI:null,HP=hpal();
+  /* fills: each shape's own colour, or its shading. The top 5% are no longer outlined (Ethan, 10 Dec 2026) */
   const fills=(g,base)=>{if(!base&&!cl)return;for(const it of o.items){if(!vis(it.bbox))continue;let f=base?base(it):null;
-    if(cl){const k=cl[it.i];f=k<0?NOFIG:HP.c[k];if(k>=0)nh++;if(k===5)top.push(shape(it));}
+    if(cl){const k=cl[it.i];f=k<0?NOFIG:HP.c[k];if(k>=0)nh++;}
     if(f){g.fillStyle=f;g.fill(shape(it),'evenodd');}}};
-  const edge=(g,w)=>{if(top.length){g.strokeStyle=HP.e;g.lineWidth=lw(w);for(const p of top)g.stroke(p);}};
   if(key==='precinct'){
     fills(c,null);
     borders(c,y.hair,.7);
     if(G.cty){c.strokeStyle=y.ink2;c.lineWidth=lw(1.1);c.stroke(G.cty);}
-    edge(c,1.6);   /* the top 5%, outlined over every border */
   }else if(key==='county'){
-    fills(c,it=>it===hv?y.panel2:y.cFill);borders(c,y.cStroke,y.cW);edge(c,y.cW);
+    fills(c,it=>it===hv?y.panel2:y.cFill);borders(c,y.cStroke,y.cW);
   }else{
     /* a district layer is one group in the skin (fills at --fill-op, land-coloured
        borders), composited with the skin's blend mode, if any, over the land */
@@ -515,7 +513,7 @@ function renderCrisp(key){
       const f=cl?(cl[hv.i]<0?NOFIG:HP.c[cl[hv.i]]):hv.col!=null?y.c(hv.col):null;
       if(f){g.globalAlpha=Math.min(1,.2/Math.max(.01,1-y.dOp));g.fillStyle=f;g.fill(shape(hv),'evenodd');}}
     g.globalAlpha=1;
-    borders(g,y.dStroke,y.dW);edge(g,y.dW);
+    borders(g,y.dStroke,y.dW);
     if(g!==c){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation=y.blend;c.drawImage(G.grp,0,0);
       c.globalCompositeOperation='source-over';c.setTransform(s,0,0,s,ox,oy);}
     if(G.cty&&y.xW&&y.xStroke!=='none'){   /* the county lines, dashed, over the districts */
@@ -863,7 +861,8 @@ function turnNode(it,s,t){const u=(stats().src.tallies||[]).find(u=>u.key===t.tu
    is a button: it opens that contest's ranks (and, for a county or district, its top precincts)
    and shades the map by it, with a key at the bottom of the map. */
 let HEAT=null;   /* {t, cls:{layer: Int8Array}, br:{layer: breaks}} — the contest the map is shaded by */
-/* white to #FFC72C (Ethan, 1 Dec 2026): zero, four quarter steps, then the top 5% in full #FFC72C, outlined */
+/* white to #FFC72C (Ethan, 1 Dec 2026): zero, four quarter steps, then the top 5% in full #FFC72C.
+   EDGE and REDGE outlined the top 5% until Ethan had the outline removed, 10 Dec 2026; now unused on the map */
 const GOLD=['#ffffff','#fff7df','#ffebb5','#ffe08b','#ffd561','#ffc72c'],EDGE='#b8860b';
 /* another party's candidate ("cand" tally) is shaded white to red instead (Ethan, 7 Dec 2026); never in the gold block */
 const RED=['#ffffff','#f9e0dd','#efb6ae','#e08a7f','#cd5d50','#b8322a'],REDGE='#6e1a14';
@@ -932,7 +931,7 @@ function libDetail(it,s,t){const d=document.createElement('div');d.className='ld
       d.append(w);}}
   return d;}
 /* shading (Ethan, 1 Dec 2026): zero is white; the rest split into four equal-count classes, and the
-   top 5% get their own full gold with an outline. The breaks are set only by shapes with at least
+   top 5% get their own full gold (no outline since 10 Dec 2026). The breaks are set only by shapes with at least
    MINV Libertarian votes, and a shape under MINV can never be a standout: one vote in a 36-vote
    precinct (2.8%) is chance, and it once stretched the top class from 0.24% to 2.78%.
    Contests with few votes per place (straight-party: four at most) lower the bar to 5, 3 or 2 votes,
@@ -953,21 +952,21 @@ function heatApply(painted){const key=S.layer,hb=$('heat');
   if(!painted)repaint();
   if(!HEAT){hb.hidden=true;hb.textContent='';placeFoot();return;}
   const cls=heatCls(key),t=HEAT.t,b=HEAT.br[key],den=libDen(t);hb.textContent='';hb.classList.toggle('rep',t.kind==='cand');
-  hb.dataset.top=cls.reduce((n,c)=>n+(c===5),0);   /* how many are outlined as the top 5%: read by the smoke test */
+  hb.dataset.top=cls.reduce((n,c)=>n+(c===5),0);   /* how many get the top-5% shade: read by the smoke test */
   const h=document.createElement('div');h.className='ht';h.textContent='Shaded by: '+t.label+(t.cand?' ('+t.cand+')':'');
   const s=document.createElement('div');s.className='hs';
   s.textContent=(den?'Share of votes '+den.what:'Votes')+', by '+META[key].noun.toLowerCase()+(key==='precinct'?' (precincts estimated from county-wide totals shown grey)':'');
   const k=document.createElement('div');k.className='hk';
   const HP=hpal(),vw=t.kind==='cand'?'votes for '+t.cand:'Libertarian votes';
-  const sw=(cls,txt)=>{const e=document.createElement('span'),i=document.createElement('i');if(cls<0)i.className='none';else i.style.background=HP.c[cls];if(cls===5)i.style.border='1.5px solid '+HP.e;e.append(i,txt);k.append(e);};
+  const sw=(cls,txt)=>{const e=document.createElement('span'),i=document.createElement('i');if(cls<0)i.className='none';else i.style.background=HP.c[cls];e.append(i,txt);k.append(e);};
   /* one precision for the whole key, the least that keeps every break distinct */
   if(b){const B=b.br;let dg=0;while(dg<3&&new Set(B.map(v=>(100*v).toFixed(dg))).size<B.length)dg++;
     const f=v=>den?pct(v,dg):Math.round(v).toLocaleString();
     sw(0,'None');sw(1,'Under '+f(B[0]));sw(2,f(B[0])+'–'+f(B[1]));sw(3,f(B[1])+'–'+f(B[2]));sw(4,f(B[2])+'–'+f(B[3]));
     sw(5,f(B[3])+' or more · top 5%');
     const nv=b.mv>1?b.mv+' or more '+vw:vw;
-    s.textContent+='. Each step holds a quarter of the places with '+nv+'; the top 5% are outlined'
-      +(b.mv>1?'. A place with fewer votes is never outlined: it stays in the step below':'')+'.';}
+    s.textContent+='. Each step holds a quarter of the places with '+nv+'; the top 5% get the darkest shade'
+      +(b.mv>1?'. A place with fewer votes never gets the darkest shade: it stays in the step below':'')+'.';}
   else sw(0,'No '+vw+' on this layer');
   sw(-1,t.where?'Not on the ballot':'No figure');
   const x=document.createElement('button');x.id='heatx';x.type='button';x.setAttribute('aria-label','Clear shading');x.title='Clear shading';x.textContent='✕';
