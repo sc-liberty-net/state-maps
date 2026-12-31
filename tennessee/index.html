@@ -200,6 +200,12 @@ body.sheet{--padr:404px}
 #heat.np .hk i.none{background:#f1ece0}   /* a grey line's "no figure" is pale sand, apart from its own greys */
 #heat .ht{font-weight:600;margin-right:30px}
 #heat .hs{color:var(--ink-2);font-size:12px;margin:1px 30px 6px 0}
+#heat .hm{display:inline-flex;margin:6px 0 6px}
+#heat .hm label{position:relative;display:flex;align-items:center;border:1px solid var(--ink-3);padding:3px 10px;cursor:pointer;line-height:1.35}
+#heat .hm label:first-child{border-radius:6px 0 0 6px}#heat .hm label:last-child{border-radius:0 6px 6px 0;border-left:0}
+#heat .hm input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+#heat .hm label:has(input:checked){background:var(--ink);color:var(--panel);font-weight:600}
+#heat .hm label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
 #heat .hk{display:flex;flex-wrap:wrap;gap:4px 10px}
 #heat .hk span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 #heat .hk i{width:14px;height:11px;border-radius:2px;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
@@ -333,6 +339,9 @@ body.heaton #hint{opacity:0}
   #heat{padding:8px 10px 8px 12px;font-size:12px}
   #heat .hs{display:none}
   #heat .ht{margin-bottom:5px}
+  #heat .hm{margin:0 0 7px}
+  #heat .hm label{min-height:40px;padding:3px 12px}
+  body.sheet #heat .hm{display:none}   /* the open panel leaves the map little room: the switch is back once it is put away */
   #hint{display:none}
   #tip{display:none!important}
 }
@@ -732,7 +741,7 @@ function sqmi(m2){const v=m2/2589988.11;return v<10?v.toFixed(1):Math.round(v).t
 /* stay: keep the layer on show (a district opened over its shaded precincts) */
 function select(it,frame,stay){
   if(it.layer!==S.layer&&!stay)setLayer(it.layer,true);
-  S.sel=it;const tr='scale('+H.q+')';
+  const was=S.sel;S.sel=it;const tr='scale('+H.q+')';
   for(const id of['sel','selU']){$(id).setAttribute('d',it.d);$(id).setAttribute('transform',tr);}
   $('pname').textContent=it.label;
   $('psub').textContent=it.layer==='precinct'?'Precinct'+(it.x&&it.x.county&&it.x.county.length&&META.county?' in '+nameOf('county',it.x.county[0]):''):'';
@@ -755,7 +764,7 @@ function select(it,frame,stay){
     add(js.length===1?l.noun.replace(/^State /,''):l.tab,c);}
   if(it.code)add('Precinct code',it.code);
   srcNote(used,st&&it);
-  panel.scrollTop=0;panel.classList.add('on');document.body.classList.add('sheet');
+  if(it!==was)panel.scrollTop=0;panel.classList.add('on');document.body.classList.add('sheet');
   if(frame!==false)fitBox(it.bbox);
   writeHash();scheduleLabels(true);
 }
@@ -894,6 +903,13 @@ function turnNode(it,s,t){const u=(stats().src.tallies||[]).find(u=>u.key===t.tu
    is a button: it opens that contest's ranks (and, for a county or district, its top precincts)
    and shades the map by it, with a key at the bottom of the map. */
 let HEAT=null;   /* {t, cls:{layer: Int8Array}, br:{layer: breaks}} — the contest the map is shaded by */
+/* Percentage or Number of Votes (Ethan, 30 Dec 2026): 9 of 10 votes is a bigger share, 23 of 100 is more people.
+   The choice holds from one contest to the next, and the ranks in the panel follow it. */
+let RAW=false;
+function setRaw(v){RAW=v;if(!HEAT)return;HEAT.cls={};HEAT.br={};hoverOff();heatApply();
+  if(S.sel){const y=panel.scrollTop;select(S.sel,false,true);panel.scrollTop=y;}
+  const r=$('heat').querySelector('.hm input:checked');if(r)r.focus({preventScroll:true});}
+const nVotes=v=>Math.round(v).toLocaleString()+(Math.round(v)===1?' vote':' votes');
 /* white to #FFC72C (Ethan, 1 Dec 2026): zero, four quarter steps, then the top 5% in full #FFC72C.
    EDGE and REDGE outlined the top 5% until Ethan had the outline removed, 10 Dec 2026; now unused on the map */
 const GOLD=['#ffffff','#fff7df','#ffebb5','#ffe08b','#ffd561','#ffc72c'],EDGE='#b8860b';
@@ -914,10 +930,10 @@ const nofig=()=>HEAT&&HEAT.t.kind==='cand'&&PPAL[HEAT.t.party]===GREY?'#f1ece0':
 function libDen(t){if(isCand(t))return {k:t.key+'n',what:'cast'};
   const y=t.label.slice(0,4),u=(stats().src.tallies||[]).find(u=>u.kind==='lib'&&!u.where&&u.label.slice(0,4)===y);
   return u?{k:u.key+'n',what:'cast for '+u.label.slice(5).replace(/, Libertarian$/,'')}:null;}
-/* the figure a contest is ranked and shaded by: share of votes cast, or the plain count where there is no total */
-function libM(s,t){const T=s[t.key+'t']||0,d=libDen(t);if(!d)return T;const N=s[d.k]||0;return N>0?T/N:null;}
+/* the figure a contest is ranked and shaded by: share of votes cast, or the plain count where that is chosen or there is no total */
+function libM(s,t){const T=s[t.key+'t']||0,d=libDen(t);if(!d)return T;const N=s[d.k]||0;return N>0?(RAW?Math.round(T):T/N):null;}
 const pct=(v,dg)=>{const p=100*v;dg=dg??(p<1?2:p<10?1:0);return (p>0&&p<10**-dg?'<'+(10**-dg).toFixed(dg):p.toFixed(dg))+'%';};
-function libFmt(t,v){return libDen(t)?pct(v):Math.round(v).toLocaleString();}
+function libFmt(t,v){return libDen(t)?(RAW?nVotes(v):pct(v)):Math.round(v).toLocaleString();}
 function libBox(p){p=p||'L';const w=document.createElement('div');w.className='libbox'+(p==='R'?' rep':p==='D'?' dem':PCLS[p]?' '+PCLS[p]:'');w.dataset.party=p;
   const top=document.createElement('div');top.className='libtop';const dl=document.createElement('dl');dl.className='libl';
   const h=document.createElement('p');h.className='libhint';h.textContent='Select a contest to see how this place ranks and shade the map by it.';
@@ -948,18 +964,18 @@ function libTop(B,it,s){const top=B.top,L=B.p==='L',PN=L?'Libertarian':PARTYN[B.
   top.append(n,c,note('The most votes any one '+PN+' line got here ('+nm+'). Lines are not added together: the same voters appear in several.'));}
 /* every shape of a layer that has a figure for t, best first; precincts estimated from county-wide totals are left out */
 const RK={};
-function libRank(layer,t){const id=layer+'|'+t.key;if(RK[id])return RK[id];
+function libRank(layer,t){const id=layer+'|'+t.key+(RAW?'|n':'');if(RK[id])return RK[id];
   const rows=stats().L[layer]||[],o=load(layer),fx={};stats().f.forEach((f,j)=>fx[f]=j);const out=[];
   rows.forEach((r,i)=>{const s={};for(const f of [t.key+'t',t.key+'x',(libDen(t)||{}).k])if(f)s[f]=r[fx[f]];
     if(layer==='precinct'&&(s[t.key+'x']||0)>=500)return;if(!inWhere(o.items[i],t.where))return;
-    const m=libM(s,t);if(m==null)return;out.push([m,s[t.key+'t']||0,i]);});
+    const m=libM(s,t);if(m==null)return;out.push([m,s[t.key+'t']||0,i,s[(libDen(t)||{}).k]||0]);});
   out.sort((a,b)=>b[0]-a[0]||b[1]-a[1]);return RK[id]=out;}
 const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
 function libDetail(it,s,t){const d=document.createElement('div');d.className='ldet';
   const P=(txt)=>{const p=document.createElement('p');p.textContent=txt;d.append(p);return p;};
   const den=libDen(t);
   if(den&&t.kind==='count'){const N=s[den.k]||0;if(N>0)P(pct((s[t.key+'t']||0)/N)+' of the '+Math.round(N).toLocaleString()+' votes '+den.what+' here.');}
-  const where=t.where?' where this contest was on the ballot':' statewide',by=den?'by share of the vote':'by votes';
+  const where=t.where?' where this contest was on the ballot':' statewide',by=den&&!RAW?'by share of the vote':'by number of votes';
   const R=libRank(it.layer,t),pos=R.findIndex(r=>r[2]===it.i),pl=META[it.layer].plural;
   if(pos>=0)P('Ranks '+ord(pos+1)+' of '+R.length.toLocaleString()+' '+pl+where+', '+by+'.');
   else if(it.layer==='precinct'&&(s[t.key+'x']||0)>=500)P('Not ranked: this precinct\'s figure is estimated from county-wide totals.');
@@ -982,6 +998,7 @@ function libDetail(it,s,t){const d=document.createElement('div');d.className='ld
 const MINV=[10,5,3,2];
 function heatCls(layer){if(!HEAT)return null;if(HEAT.cls[layer])return HEAT.cls[layer];
   const o=load(layer),t=HEAT.t,cl=new Int8Array(o.items.length).fill(-1),R=libRank(layer,t);
+  if(RAW&&libDen(t))return rawCls(layer,R,cl);
   const all=R.filter(r=>r[0]>0),mv=MINV.find(n=>all.filter(r=>r[1]>=n).length>=20)||1;
   const use=all.filter(r=>r[1]>=mv).map(r=>r[0]).sort((a,b)=>a-b);
   const q=f=>use[Math.min(use.length-1,Math.floor(f*use.length))];
@@ -989,6 +1006,15 @@ function heatCls(layer){if(!HEAT)return null;if(HEAT.cls[layer])return HEAT.cls[
   for(const [m,v,i] of R){if(m<=0||!br){cl[i]=0;continue;}
     const k=m<br[0]?1:m<br[1]?2:m<br[2]?3:m<br[3]?4:5;cl[i]=k===5&&v<mv?4:k;}
   HEAT.br[layer]=br?{br,mv}:null;return HEAT.cls[layer]=cl;}
+/* by number of votes: every place with a vote sets the steps, since a small place cannot look strong by chance here.
+   Whole numbers tie, so steps that would hold nothing are dropped and the top step says how much it really holds. */
+function rawCls(layer,R,cl){const use=R.map(r=>r[0]).filter(m=>m>0).sort((a,b)=>a-b),n=use.length;
+  if(!n){for(const r of R)cl[r[2]]=0;HEAT.br[layer]=null;return HEAT.cls[layer]=cl;}
+  const q=f=>use[Math.min(n-1,Math.floor(f*n))],lo=use[0],hi=use[n-1],top=q(.95)>lo?q(.95):Infinity;
+  const U=[...new Set([q(.25),q(.5),q(.75)])].filter(u=>u>lo&&u<top);
+  for(const [m,,i] of R)cl[i]=m<=0?0:m>=top?5:1+U.filter(u=>u<=m).length;
+  HEAT.br[layer]={raw:1,at:[lo,...U],top,hi,tp:Math.max(1,Math.round(100*use.filter(m=>m>=top).length/n))};
+  return HEAT.cls[layer]=cl;}
 function heat(t){
   HEAT=t?{t,cls:{},br:{}}:null;document.body.classList.toggle('heaton',!!HEAT);hoverOff();heatApply();candMark();}
 function heatApply(painted){const key=S.layer,hb=$('heat');
@@ -997,13 +1023,22 @@ function heatApply(painted){const key=S.layer,hb=$('heat');
   const cls=heatCls(key),t=HEAT.t,b=HEAT.br[key],den=libDen(t);hb.textContent='';for(const c of ['rep','dem','np','grn'])hb.classList.toggle(c,t.kind==='cand'&&pk(t.party)===c);
   hb.dataset.top=cls.reduce((n,c)=>n+(c===5),0);   /* how many get the top-5% shade: read by the smoke test */
   const h=document.createElement('div');h.className='ht';h.textContent='Shaded by: '+t.label+(t.cand?' ('+t.cand+')':'');
+  let hm=null;
+  if(den){hm=document.createElement('div');hm.className='hm';hm.setAttribute('role','radiogroup');hm.setAttribute('aria-label','Shade by');
+    for(const [v,n] of [[false,'Percentage'],[true,'Number of Votes']]){const l=document.createElement('label'),i=document.createElement('input');
+      i.type='radio';i.name='heatby';i.value=v?'n':'p';i.checked=RAW===v;i.onchange=()=>setRaw(v);l.append(i,n);hm.append(l);}}
+  hb.dataset.by=den&&!RAW?'p':'n';
   const s=document.createElement('div');s.className='hs';
-  s.textContent=(den?'Share of votes '+den.what:'Votes')+', by '+META[key].noun.toLowerCase()+(key==='precinct'?' (precincts estimated from county-wide totals shown grey)':'');
+  s.textContent=(den?(RAW?'Number of votes':'Share of votes '+den.what):'Votes')+', by '+META[key].noun.toLowerCase()+(key==='precinct'?' (precincts estimated from county-wide totals shown grey)':'');
   const k=document.createElement('div');k.className='hk';
   const HP=hpal(),vw=t.kind==='cand'?'votes for '+t.cand:'Libertarian votes';
   const sw=(cls,txt)=>{const e=document.createElement('span'),i=document.createElement('i');if(cls<0)i.className='none';else i.style.background=HP.c[cls];e.append(i,txt);k.append(e);};
+  if(b&&b.raw){const f=v=>v.toLocaleString(),A=b.at,end=b.top<Infinity?b.top:b.hi+1;sw(0,'None');
+    A.forEach((a,j)=>{const z=(j+1<A.length?A[j+1]:end)-1;sw(j+1,a===z?f(a):f(a)+'–'+f(z));});
+    if(b.top<Infinity)sw(5,f(b.top)+' or more · top '+b.tp+'%');
+    s.textContent+='. Each step holds about a quarter of the places with '+vw+'. Places where more people vote tend to look darker: switch to Percentage to compare big and small places.';}
   /* one precision for the whole key, the least that keeps every break distinct */
-  if(b){const B=b.br;let dg=0;while(dg<3&&new Set(B.map(v=>(100*v).toFixed(dg))).size<B.length)dg++;
+  else if(b){const B=b.br;let dg=0;while(dg<3&&new Set(B.map(v=>(100*v).toFixed(dg))).size<B.length)dg++;
     const f=v=>den?pct(v,dg):Math.round(v).toLocaleString();
     sw(0,'None');sw(1,'Under '+f(B[0]));sw(2,f(B[0])+'–'+f(B[1]));sw(3,f(B[1])+'–'+f(B[2]));sw(4,f(B[2])+'–'+f(B[3]));
     sw(5,f(B[3])+' or more · top 5%');
@@ -1014,12 +1049,13 @@ function heatApply(painted){const key=S.layer,hb=$('heat');
   sw(-1,t.where?'Not on the ballot':'No figure');
   const x=document.createElement('button');x.id='heatx';x.type='button';x.setAttribute('aria-label','Clear shading');x.title='Clear shading';x.textContent='✕';
   x.onclick=()=>{heat(null);if(S.sel)select(S.sel,false,true);};
-  hb.append(h,s,k,x);hb.hidden=false;placeFoot();}
+  hb.append(h);if(hm)hb.append(hm);hb.append(s,k,x);hb.hidden=false;placeFoot();}
 /* phone: the shading key sits along the bottom, so the Candidates and Sources buttons move up above it */
 function footB(){const hb=$('heat');return S.vw<=760&&HEAT&&!hb.hidden?hb.offsetHeight+22:14;}
 function placeFoot(){document.documentElement.style.setProperty('--footb',footB()+'px');measure();}
 function heatTip(it){if(!HEAT)return '';const c=heatCls(it.layer);if(!c||c[it.i]<0)return '';
   const r=libRank(it.layer,HEAT.t).find(r=>r[2]===it.i);if(!r)return '';
+  if(RAW&&libDen(HEAT.t))return (HEAT.t.cand||'Libertarian')+': '+nVotes(r[1])+(r[3]>0?' ('+pct(r[1]/r[3])+')':'');
   return (HEAT.t.cand||'Libertarian')+': '+libFmt(HEAT.t,r[0])+(libDen(HEAT.t)?' ('+Math.round(r[1]).toLocaleString()+' votes)':' votes');}
 /* a district contest's line belongs to the shapes that overlap that district (and the district itself) */
 function inWhere(it,w){if(!w)return true;
@@ -1055,7 +1091,7 @@ function statsNote(p,it){const T=stats();if(!T)return;
     p.append((seen.size>1?' ':'')+(t.kind==='registration'?'Registration':'Votes')+': ',link(t.source_url,t.source),
       same?'.':it.layer==='precinct'?', estimated for this precinct from the '+t.how+' by voting-age population.':
       ', '+t.how+' placed onto these lines by voting-age population.');}}
-function closePanel(quiet){panel.classList.remove('on');document.body.classList.remove('sheet');S.sel=null;
+function closePanel(quiet){panel.classList.remove('on');document.body.classList.remove('sheet');S.sel=null;if(HEAT)placeFoot();
   $('sel').setAttribute('d','');$('selU').setAttribute('d','');if(!quiet){writeHash();scheduleLabels(true);}}
 $('pbar').onclick=()=>closePanel();   /* the close button sits in the bar */
 /* phone: the sheet follows a finger pulled down from its bar, or from anywhere once it is scrolled to the top */
