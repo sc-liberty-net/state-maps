@@ -119,6 +119,7 @@ body.sheet #tools{right:352px}   /* a tall inspector reaches the bottom: the too
   padding:18px 20px 20px;transform:translateX(calc(100% + 24px));opacity:0;
   transition:transform .26s cubic-bezier(.16,1,.3,1),opacity .2s ease-out;visibility:hidden}
 #panel.on{transform:none;opacity:1;visibility:visible}
+#pbar{display:contents}
 #pclose{position:absolute;right:10px;top:10px;width:32px;height:32px;border:0;background:none;border-radius:8px;cursor:pointer;display:grid;place-items:center;color:var(--ink-2)}
 #pclose:hover{background:var(--panel-2)}
 #psub{margin:-10px 36px 16px 0;color:var(--ink-2);font-size:13px}
@@ -195,7 +196,7 @@ body.sheet{--padr:404px}
 #heat{position:fixed;left:calc(var(--padl,0px) + (100% - var(--padl,0px) - var(--padr)) / 2);bottom:16px;transform:translateX(-50%);z-index:3;padding:10px 12px 10px 14px;font-size:12.5px;
   border-left:4px solid var(--lib-edge);max-width:min(560px,calc(100% - var(--padl,0px) - var(--padr) - 24px))}
 #heat[hidden]{display:none}
-#heat.rep{border-left-color:#b8322a}#heat.np{border-left-color:#5e5e5e}#heat.grn{border-left-color:#2e7d3a}
+#heat.rep{border-left-color:#b8322a}#heat.dem{border-left-color:#2f62a8}#heat.np{border-left-color:#5e5e5e}#heat.grn{border-left-color:#2e7d3a}
 #heat.np .hk i.none{background:#f1ece0}   /* a grey line's "no figure" is pale sand, apart from its own greys */
 #heat .ht{font-weight:600;margin-right:30px}
 #heat .hs{color:var(--ink-2);font-size:12px;margin:1px 30px 6px 0}
@@ -264,8 +265,8 @@ body.heaton #hint{opacity:0}
 .pchip.l:has(input:checked){background:var(--lib-bg);border-color:var(--lib-edge);color:var(--lib-ink)}
 .pchip.r:has(input:checked){background:#f6cfc9;border-color:#b8322a;color:#8e1f17}
 .pchip.d:has(input:checked){background:#cfdcf2;border-color:#2f62a8;color:#1d3c6b}
-.pchip.np i,.pchip.wi i{background:#8a8a8a}.pchip.g i{background:#2e7d3a}
-.pchip.np:has(input:checked),.pchip.wi:has(input:checked){background:#e2e2e2;border-color:#5e5e5e;color:#333}
+.pchip.np i,.pchip.npa i,.pchip.wi i{background:#8a8a8a}.pchip.g i{background:#2e7d3a}
+.pchip.np:has(input:checked),.pchip.npa:has(input:checked),.pchip.wi:has(input:checked){background:#e2e2e2;border-color:#5e5e5e;color:#333}
 .pchip.g:has(input:checked){background:#cfe8d2;border-color:#2e7d3a;color:#1f5a29}
 .pchip:has(input:disabled){opacity:.45;cursor:not-allowed}
 .pchip:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:1px}
@@ -283,6 +284,10 @@ body.heaton #hint{opacity:0}
 .cand.rep.on{background:#f6cfc9;color:var(--lib-ink);box-shadow:inset 0 0 0 1.5px #b8322a}
 .cand.rep.on .cn{color:#8e1f17}.cand.rep.on .cv,.cand.rep.on .co{color:var(--lib-ink-2)}
 .vote.rep>div:first-child{color:color-mix(in srgb,#c62828 72%,var(--ink));font-weight:600}
+.cand.dem .cn{color:color-mix(in srgb,#2f62a8 80%,var(--ink))}
+.cand.dem.on{background:#cfdcf2;color:var(--lib-ink);box-shadow:inset 0 0 0 1.5px #2f62a8}
+.cand.dem.on .cn{color:#1d3c6b}.cand.dem.on .cv,.cand.dem.on .co{color:var(--lib-ink-2)}
+.vote.dem>div:first-child{color:color-mix(in srgb,#2f62a8 80%,var(--ink));font-weight:600}
 .cand.np .cn{color:color-mix(in srgb,#555 80%,var(--ink))}
 .cand.np.on{background:#e2e2e2;color:var(--lib-ink);box-shadow:inset 0 0 0 1.5px #5e5e5e}
 .cand.np.on .cn{color:#2b2b2b}.cand.np.on .cv,.cand.np.on .co{color:var(--lib-ink-2)}
@@ -309,8 +314,12 @@ body.heaton #hint{opacity:0}
   #q{font-size:16px;padding:7px 10px 7px 34px}
   #results{max-height:40vh}
   #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:52vh;border-radius:14px 14px 0 0;
-    transform:translateY(105%);padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
-  #pname{font-size:24px}
+    transform:translateY(105%);padding:0 18px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  /* the bar stays while the details scroll under it, so the way out is always on screen */
+  #pbar{display:block;position:sticky;top:0;z-index:1;height:44px;margin:0 -18px;background:var(--panel);touch-action:none;cursor:pointer}
+  #pbar::before{content:"";position:absolute;left:50%;top:9px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--ink-3)}
+  #pclose{right:6px;top:0;width:44px;height:44px}
+  #pname{font-size:24px;margin-top:-4px;margin-right:0}
   #tools{right:10px;bottom:calc(14px + env(safe-area-inset-bottom))}
   body.sheet #tools,body.sheet #foot{opacity:0;pointer-events:none}
   body.sheet #tools{right:10px}
@@ -380,7 +389,7 @@ body{background:var(--sea) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3
 </aside>
 
 <aside id="panel" class="card" aria-live="polite" aria-labelledby="pname">
-  <button id="pclose" aria-label="Close details"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div id="pbar"><button id="pclose" aria-label="Close details"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <h2 id="pname"></h2><p id="psub"></p><dl id="pfacts"></dl><p id="psrc"></p>
 </aside>
 
@@ -746,7 +755,7 @@ function select(it,frame,stay){
     add(js.length===1?l.noun.replace(/^State /,''):l.tab,c);}
   if(it.code)add('Precinct code',it.code);
   srcNote(used,st&&it);
-  panel.classList.add('on');document.body.classList.add('sheet');
+  panel.scrollTop=0;panel.classList.add('on');document.body.classList.add('sheet');
   if(frame!==false)fitBox(it.bbox);
   writeHash();scheduleLabels(true);
 }
@@ -814,7 +823,9 @@ function srcNote(rows,it){
 
 /* ---------- people and past votes (stats.json from stats.py), in the shape's own facts ---------- */
 let ST;
-function stats(){if(ST===undefined){const e=$('STATS');ST=e?JSON.parse(e.textContent):null;}return ST;}
+/* a text among a row's numbers is a run of that many zeros (atlas.py pack) */
+function unzero(r){if(!r.some(x=>typeof x==='string'))return r;const o=[];for(const x of r){if(typeof x==='string')for(let i=+x;i>0;i--)o.push(0);else o.push(x);}return o;}
+function stats(){if(ST===undefined){const e=$('STATS');ST=e?JSON.parse(e.textContent):null;if(ST)for(const k in ST.L)ST.L[k]=ST.L[k].map(unzero);}return ST;}
 function statRow(it){const T=stats();if(!T||!T.L[it.layer])return null;const r=T.L[it.layer][it.i];if(!r)return null;
   const o={};T.f.forEach((k,j)=>o[k]=r[j]);return o;}
 const pm=v=>(v/10).toFixed(v>0&&v<100?1:0)+'%';   /* per mille -> percent */
@@ -867,10 +878,10 @@ function addStats(it,add){const s=statRow(it);if(!s)return false;
 function turnNode(it,s,t){const u=(stats().src.tallies||[]).find(u=>u.key===t.turnout);if(!u)return null;
   const R=s[u.key+'r']||0,Bc=s[u.key+'t']||0,v=s[t.key+'t']||0,w=document.createElement('div');w.className='turn';
   if(!(R>0)){w.append(note('Turnout: no count of registered voters here for the '+u.label));return w;}
-  const bar=document.createElement('div');bar.className='tbar'+(t.kind==='cand'?(t.party==='D'?' dem':' '+pk(t.party)):'');bar.setAttribute('aria-hidden','true');
+  const bar=document.createElement('div');bar.className='tbar'+(t.kind==='cand'?' '+pk(t.party):'');bar.setAttribute('aria-hidden','true');
   for(const [x,k] of [[v,'c'],[Bc-v,'o']]){const e=document.createElement('span');e.className=k;e.style.width=(100*Math.max(0,x)/Math.max(R,Bc))+'%';bar.append(e);}
   const top=document.createElement('div');
-  top.textContent='Turnout '+pct(Bc/R,1)+': '+Math.round(Bc).toLocaleString()+' of '+Math.round(R).toLocaleString()+' registered voted';
+  top.textContent='Turnout '+pct(Bc/R,1)+': '+Math.round(Bc).toLocaleString()+' of '+Math.round(R).toLocaleString()+' '+(u.who||'registered voted');
   w.append(bar,top,note(t.cand+' '+Math.round(v).toLocaleString()+(Math.round(v)===1?' vote':' votes')+', '+pct(v/R,1)+' of registered · '+u.label+', '+u.date));
   /* a county's own figures are exact; elsewhere, registered voters scaled or spread from a county's total, or
      ballots spread from county-wide lines, are said to be estimates */
@@ -890,11 +901,13 @@ const GOLD=['#ffffff','#fff7df','#ffebb5','#ffe08b','#ffd561','#ffc72c'],EDGE='#
 const RED=['#ffffff','#f9e0dd','#efb6ae','#e08a7f','#cd5d50','#b8322a'],REDGE='#6e1a14';
 /* nonpartisan contests and write-ins white to grey, the Green Party white to green (Ethan, 11 Dec 2026) */
 const GREY=['#ffffff','#e4e4e4','#c4c4c4','#9c9c9c','#707070','#454545'],GREEN=['#ffffff','#dcefdf','#b0dab6','#7fc289','#4ea45c','#2e7d3a'];
-const PPAL={NP:GREY,WI:GREY,G:GREEN},PCLS={NP:'np',WI:'np',G:'grn'};
-const pk=p=>PCLS[p]||'rep';   /* a "cand" line's colour class: Republicans (and, as before, Democrats) red */
+/* Democrats white to blue (Florida, 30 Dec 2026: the first map to list any) */
+const BLUE=['#ffffff','#dde6f4','#b3c8e6','#84a4d3','#5782bd','#2f62a8'];
+const PPAL={D:BLUE,NP:GREY,NPA:GREY,WI:GREY,G:GREEN},PCLS={D:'dem',NP:'np',NPA:'np',WI:'np',G:'grn'};
+const pk=p=>PCLS[p]||'rep';   /* a "cand" line's colour class: Republicans red */
 const isCand=t=>t.kind==='lib'||t.kind==='cand';
 function hpal(){return HEAT&&HEAT.t.kind==='cand'?{c:PPAL[HEAT.t.party]||RED,e:REDGE}:{c:GOLD,e:EDGE};}
-const PARTYN={R:'Republican',D:'Democratic',NP:'Nonpartisan',WI:'Write-In',G:'Green'};
+const PARTYN={R:'Republican',D:'Democratic',NP:'Nonpartisan',NPA:'No Party Affiliation',WI:'Write-In',G:'Green'};
 const NOFIG0='#dcdcdc';   /* light grey: no figure here (Ethan, 1 Dec 2026) */
 const nofig=()=>HEAT&&HEAT.t.kind==='cand'&&PPAL[HEAT.t.party]===GREY?'#f1ece0':NOFIG0;   /* pale sand beside a grey line's own greys */
 /* a straight-party count has no "cast" of its own: it is measured against the statewide Libertarian contest of its year */
@@ -909,12 +922,15 @@ function libBox(p){p=p||'L';const w=document.createElement('div');w.className='l
   const top=document.createElement('div');top.className='libtop';const dl=document.createElement('dl');dl.className='libl';
   const h=document.createElement('p');h.className='libhint';h.textContent='Select a contest to see how this place ranks and shade the map by it.';
   w.append(top,dl,h);return {w,top,dl,best:null,p};}
+/* a row reads its line's label, with the candidate's name added when another line has the same label
+   (Ethan, 11 Dec 2026: three 2026 governor primary lines in South Carolina) */
+function rowLab(t){const n=(stats().src.tallies||[]).filter(u=>u.label===t.label).length;return n>1&&t.cand?t.label+': '+t.cand:t.label;}
 function libRow(B,it,s,t,node){
   const g=document.createElement('div');g.className='lr';const dt=document.createElement('dt'),dd=document.createElement('dd');
   g.append(dt,dd);B.dl.append(g);
-  if(typeof node==='string'){dt.textContent=t.label;dd.textContent=node;return;}
+  if(typeof node==='string'){dt.textContent=rowLab(t);dd.textContent=node;return;}
   const on=!!HEAT&&HEAT.t.key===t.key,b=document.createElement('button');
-  b.type='button';b.className='lbtn';b.dataset.key=t.key;b.textContent=t.label;b.setAttribute('aria-expanded',String(on));
+  b.type='button';b.className='lbtn';b.dataset.key=t.key;b.textContent=rowLab(t);b.setAttribute('aria-expanded',String(on));
   b.onclick=()=>{const y=panel.scrollTop;heat(on?null:t);select(it,false,true);panel.scrollTop=y;
     const nb=panel.querySelector('.lbtn[data-key="'+t.key+'"]');if(nb)nb.focus({preventScroll:true});};
   dt.append(b);dd.append(node);if(on){g.classList.add('on');dd.append(libDetail(it,s,t));}
@@ -978,7 +994,7 @@ function heat(t){
 function heatApply(painted){const key=S.layer,hb=$('heat');
   if(!painted)repaint();
   if(!HEAT){hb.hidden=true;hb.textContent='';placeFoot();return;}
-  const cls=heatCls(key),t=HEAT.t,b=HEAT.br[key],den=libDen(t);hb.textContent='';for(const c of ['rep','np','grn'])hb.classList.toggle(c,t.kind==='cand'&&pk(t.party)===c);
+  const cls=heatCls(key),t=HEAT.t,b=HEAT.br[key],den=libDen(t);hb.textContent='';for(const c of ['rep','dem','np','grn'])hb.classList.toggle(c,t.kind==='cand'&&pk(t.party)===c);
   hb.dataset.top=cls.reduce((n,c)=>n+(c===5),0);   /* how many get the top-5% shade: read by the smoke test */
   const h=document.createElement('div');h.className='ht';h.textContent='Shaded by: '+t.label+(t.cand?' ('+t.cand+')':'');
   const s=document.createElement('div');s.className='hs';
@@ -1041,7 +1057,19 @@ function statsNote(p,it){const T=stats();if(!T)return;
       ', '+t.how+' placed onto these lines by voting-age population.');}}
 function closePanel(quiet){panel.classList.remove('on');document.body.classList.remove('sheet');S.sel=null;
   $('sel').setAttribute('d','');$('selU').setAttribute('d','');if(!quiet){writeHash();scheduleLabels(true);}}
-$('pclose').onclick=()=>closePanel();
+$('pbar').onclick=()=>closePanel();   /* the close button sits in the bar */
+/* phone: the sheet follows a finger pulled down from its bar, or from anywhere once it is scrolled to the top */
+{let y0=0,x0=0,t0=0,dy=0,st=0;   /* st: 0 idle, 1 finger down, 2 dragging */
+const end=go=>{if(st===2){panel.style.transition='';panel.style.transform='';
+    if(go&&(dy>70||(dy>24&&dy/(performance.now()-t0)>.5)))closePanel();}st=0;dy=0;};
+panel.addEventListener('touchstart',e=>{if(e.touches.length>1){end(false);return;}
+  st=S.vw<=760&&(panel.scrollTop<=0||$('pbar').contains(e.target))?1:0;y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=performance.now();},{passive:true});
+panel.addEventListener('touchmove',e=>{if(!st)return;const y=e.touches[0].clientY-y0,x=Math.abs(e.touches[0].clientX-x0);
+  if(st===1){if(Math.abs(y)<6&&x<6)return;if(y<=x||!e.cancelable){st=0;return;}st=2;panel.style.transition='none';}
+  e.preventDefault();dy=Math.max(0,y);panel.style.transform='translateY('+dy+'px)';},{passive:false});
+/* a tap on the bar closes here, not on click: browsers send no click while a scroll is still settling */
+panel.addEventListener('touchend',e=>{if(st===1&&$('pbar').contains(e.target)){e.preventDefault();st=0;closePanel();}else end(true);});
+panel.addEventListener('touchcancel',()=>end(false));}
 
 /* ---------- labels: placed on settle, only where they fit ---------- */
 let lt=0;
@@ -1126,7 +1154,7 @@ if(CANDS.length){
   /* chips only where more than one party is listed; all three shown, a party with none greyed;
      nonpartisan, write-in and Green chips only where such a line is listed (Ethan, 11 Dec 2026) */
   if(new Set(CANDS.map(candParty)).size>1){const pc=$('pchips');
-    for(const [p,nm] of [['L','Libertarian'],['R','Republican'],['D','Democrat'],['NP','Nonpartisan'],['WI','Write-In'],['G','Green']].filter(([p],i)=>i<3||CANDS.some(t=>candParty(t)===p))){
+    for(const [p,nm] of [['L','Libertarian'],['R','Republican'],['D','Democrat'],['NP','Nonpartisan'],['NPA','No Party'],['WI','Write-In'],['G','Green']].filter(([p],i)=>i<3||CANDS.some(t=>candParty(t)===p))){
       const n=CANDS.filter(t=>candParty(t)===p).length,lab=document.createElement('label'),i=document.createElement('input'),dot=document.createElement('i');
       lab.className='pchip '+p.toLowerCase();i.type='radio';i.name='party';i.value=p;i.disabled=!n;
       if(!n)lab.title='No '+(PARTYN[p]||nm)+' candidates on this map yet';
